@@ -4,7 +4,7 @@
 from plby/lean-proofs at commit
 `8822f7ddef30fadbd92e1c6ab4ed897af356af5e` (fetched 2026-12-11;
 formalization by Ricky Cipollini and Wouter van Doorn with Aristotle;
-original Lean v4.28.0), with an attribution header added. To build
+original Lean v4.33.0), with an attribution header added. To build
 against Lean/Mathlib `v4.35.0-rc2`:
 
 - `import Mathlib` became the module header
@@ -35,6 +35,10 @@ longer exists in rc2, plain `grind` does not close those goals, and
 one `between_mem_Tset` rewrite pattern no longer occurs after rc2
 `norm_num`. Rather than rewriting another author's proof blocks
 blind, the package is pinned to the source toolchain
-Lean/Mathlib v4.28.0; module headers reverted to plain `import`,
+Lean/Mathlib v4.33.0; module headers reverted to plain `import`,
 original tactic text restored. Bridge/corollary in Solution.lean
-checked by the same CI at v4.28.0.
+checked by the same CI at v4.33.0.
+Correction: the plby file header records Lean/Mathlib v4.33.0 (the
+v4.28.0 in the header is the original Woett source); at v4.28.0 CI
+fails on unknown `backward.*` options. Final pin: v4.33.0, module
+headers restored.

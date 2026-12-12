@@ -9,7 +9,7 @@ of order `n`, of the number of Farey fractions strictly between them
 (definitions and statements verbatim from google-deepmind/
 formal-conjectures `FormalConjectures/ErdosProblems/1005.lean`, main
 `9c07ad10`, fetched 2026-12-11). This package proves, in Lean 4 /
-Mathlib `v4.28.0` (pinned to the source formalization's toolchain;
+Mathlib `v4.33.0` (pinned to the source formalization's toolchain;
 the port does not elaborate under v4.35.0-rc2 — see PORT-CHANGES.md):
 
 | Theorem | Statement | Source |
@@ -30,7 +30,7 @@ main theorem is an unlinked `sorry`.
 formalization from
 [plby/lean-proofs `Erdos1005/Proof.lean`](https://github.com/plby/lean-proofs/blob/8822f7ddef30fadbd92e1c6ab4ed897af356af5e/src/latest/ErdosProblems/Erdos1005/Proof.lean)
 at commit `8822f7dd` (fetched 2026-12-11; combined source
-Woett/Lean-files `ErdosProblem1005.lean`, original Lean v4.28.0),
+Woett/Lean-files `ErdosProblem1005.lean`, original Lean v4.33.0),
 copied with full attribution. That repository carries no top-level
 license file (checked 2026-12-11); the original authors retain all
 rights in the ported file. Port changes are listed in
