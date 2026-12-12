@@ -63,9 +63,58 @@ discharge either obligation.
 
 ## Verification
 
-Candidate until the dedicated exact-head Farey residue upper audit passes.
+The residue module passed its dedicated exact-head audit at
+c63ec7e88dc3961a46467f9677040531510e9f32, run 48986524615,
+job 150671167735: all eleven named declarations use standard axioms only,
+fatal warnings and source-token gates passed. The exceptional extension
+below requires its own new exact-head receipt.
 The gate compiles Solution/ResidueUpper.lean with fatal warnings, scans
 admitted-proof tokens, and checks eleven named transitive axiom reports
 against propext, Classical.choice, Quot.sound. It also builds the existing
 canonical checker. No source declaration is allowed to inherit proof
 status from the earlier checker-only CI.
+
+
+## Every exceptional upper value: clipped-grid certificates
+
+Solution/ExceptionalUpper.lean supplies a general certificate theorem.
+If x<q<y, q is Farey of order n, and y*n<K+1, then the reduced numerator
+of q is at most K. Thus a finite grid with 0<=numerator<=K and
+1<=denominator<=n covers every intermediate Farey fraction. The grid is
+filtered by the strict interval before rational values are deduplicated;
+this avoids counting or searching all badly ordered pairs.
+
+The certificate checks three obligations: the proposed x,y are an actual
+BadlyOrdered pair in the original definition; the cutoff inequality holds
+at this same n; and the clipped interval has at most wxzValue(n) values.
+All finite computations use decide +kernel.
+
+| n | x | y | K | certified count target |
+|---:|---:|---:|---:|---:|
+| 15 | 2/15 | 3/14 | 3 | 5 |
+| 19 | 5/18 | 6/17 | 6 | 7 |
+| 23 | 7/22 | 8/21 | 8 | 8 |
+| 25 | 4/25 | 5/24 | 5 | 7 |
+| 27 | 8/27 | 9/26 | 9 | 8 |
+| 31 | 6/31 | 7/30 | 7 | 10 |
+| 35 | 4/35 | 5/34 | 5 | 11 |
+| 39 | 5/36 | 6/35 | 6 | 12 |
+| 49 | 6/49 | 7/48 | 7 | 13 |
+| 51 | 6/49 | 7/48 | 7 | 15 |
+| 63 | 20/63 | 21/62 | 21 | 18 |
+| 91 | 6/91 | 7/90 | 7 | 25 |
+
+The exceptions 7,9,11 use the existing exact finite theorem. The table was
+found by independent exact integer enumeration; that enumeration is
+discovery evidence, not the proof. The Lean certificates are the verifier.
+
+The explicit cutoff cannot be deleted. The negative control chooses K=0
+at n=4: the clipped count is zero while the canonical minimum is two,
+and the required cutoff inequality is false.
+
+Combining these certificates with the residue theorem gives
+wxz_upper_all and wxz_witness_all for every n>=4. The companion theorem
+wxz_exact_all_iff_lower states precisely that the full exact formula is
+now equivalent to the universal lower inequality on all actual bad pairs.
+No lower inequality is proved here. These nine additional declarations
+remain candidates until the expanded dedicated audit passes.
