@@ -35,9 +35,9 @@ theorem shifted_num_den (m : ℕ) (hm : 1 ≤ m) :
   have hLpos : (0 : ℤ) < ((4*m+1 : ℕ) : ℤ) := by omega
   have hRpos : (0 : ℤ) < ((4*m : ℕ) : ℤ) := by omega
   have hLc : Nat.Coprime (((2*m : ℕ) : ℤ).natAbs)
-      (((4*m+1 : ℕ) : ℤ).natAbs) := by simpa using (shifted_coprime m).1
+      (((4*m+1 : ℕ) : ℤ).natAbs) := by simpa only [Int.natAbs_natCast] using (shifted_coprime m).1
   have hRc : Nat.Coprime (((2*m+1 : ℕ) : ℤ).natAbs)
-      (((4*m : ℕ) : ℤ).natAbs) := by simpa using (shifted_coprime m).2
+      (((4*m : ℕ) : ℤ).natAbs) := by simpa only [Int.natAbs_natCast] using (shifted_coprime m).2
   have hLn := Rat.num_div_eq_of_coprime hLpos hLc
   have hLd := Rat.den_div_eq_of_coprime hLpos hLc
   have hRn := Rat.num_div_eq_of_coprime hRpos hRc
@@ -137,7 +137,7 @@ theorem shiftedSmall_card (m : ℕ) : (shiftedSmall m).card ≤ m+2 := by
       Finset.card_insert_le _ _
     _ ≤ (Finset.Icc ((m : ℤ)+1) (2*(m : ℤ)+1)).card+1 :=
       Nat.add_le_add_right Finset.card_image_le _
-    _ = m+2 := by rw [hi]; omega
+    _ = m+2 := by omega
 
 theorem shiftedLarge_card (m : ℕ) :
     (shiftedSmall m ∪ shiftedExtra m).card ≤ m+4 := by
@@ -216,10 +216,9 @@ theorem shifted_mem_candidates {m : ℕ} (hm : 2 ≤ m) {q : ℚ}
     have hdb : (q.den : ℚ)=4*(m : ℚ)+2 := by exact_mod_cast hb'
     rw [hna,hdb]
     push_cast
-    have hp : (0 : ℚ) < 2*m+1 := by positivity
-    have hp' : (0 : ℚ) < 4*m+2 := by positivity
-    field_simp
-    <;> ring
+    rw [show 2*((m : ℚ)+1)-1=2*(m : ℚ)+1 by ring]
+    apply (div_eq_div_iff (by positivity) (by positivity)).mpr
+    ring
   · right
     refine ⟨by exact_mod_cast hb',?_⟩
     have hq : q=(2*(m : ℚ)+1)/(4*m+3) := by
@@ -235,7 +234,7 @@ theorem between_shifted_short_le {n m : ℕ} (hm : 2 ≤ m) (hn : n ≤ 4*m+2) :
   have hsub : {q : ℚ | IsFarey n q ∧ shiftedL m < q ∧ q < shiftedR m}
       ⊆ ↑(shiftedSmall m) := by
     rintro q ⟨hF,hL,hR⟩
-    obtain ⟨hb,hl,hr⟩ := shifted_between_ineqs (by omega : 1≤m) hF hL hR
+    obtain ⟨hb,hl,hr⟩ := shifted_between_ineqs (by omega : 1 ≤ m) hF hL hR
     have hn' : (n : ℤ) ≤ 4*(m : ℤ)+2 := by exact_mod_cast hn
     rcases shifted_mem_candidates hm (by omega) hl hr with hh | ⟨hd,-⟩
     · exact hh
@@ -252,7 +251,7 @@ theorem between_shifted_long_le {n m : ℕ} (hm : 2 ≤ m) (hn : n ≤ 4*m+3) :
   have hsub : {q : ℚ | IsFarey n q ∧ shiftedL m < q ∧ q < shiftedR m}
       ⊆ ↑(shiftedSmall m ∪ shiftedExtra m) := by
     rintro q ⟨hF,hL,hR⟩
-    obtain ⟨hb,hl,hr⟩ := shifted_between_ineqs (by omega : 1≤m) hF hL hR
+    obtain ⟨hb,hl,hr⟩ := shifted_between_ineqs (by omega : 1 ≤ m) hF hL hR
     have hn' : (n : ℤ) ≤ 4*(m : ℤ)+3 := by exact_mod_cast hn
     rcases shifted_mem_candidates hm (by omega) hl hr with hh | ⟨-,hh⟩
     · exact Finset.mem_union_left _ hh
@@ -285,7 +284,7 @@ theorem f_le_wxzUpper {n : ℕ} (hn : 4 ≤ n) : f n ≤ wxzUpper n := by
       rw [f_eq_fVal]
       exact fVal_le_of_badlyOrdered hb
     by_cases h3 : n%4=3
-    · have hv : wxzUpper n=m+4 := by simp [wxzUpper,h0,h3,m]
+    · have hv : wxzUpper n=m+4 := by simp [wxzUpper,h3,m]
       rw [hv]
       exact hmin.trans (between_shifted_long_le hm hbase.2)
     · have hv : wxzUpper n=m+2 := by simp [wxzUpper,h0,h3,m]
@@ -297,7 +296,7 @@ theorem f_le_wxzUpper {n : ℕ} (hn : 4 ≤ n) : f n ≤ wxzUpper n := by
 throughout the infinite range n >= 92; all exceptions are below 92. -/
 theorem wxz_upper_ge92 {n : ℕ} (hn : 92 ≤ n) :
     ∃ x y : ℚ, BadlyOrdered n x y ∧ betweenCount n x y ≤ wxzValue n := by
-  obtain ⟨x,y,hxy,he⟩ := f_attained (by omega : 4≤n)
+  obtain ⟨x,y,hxy,he⟩ := f_attained (by omega : 4 ≤ n)
   refine ⟨x,y,hxy,?_⟩
   rw [he,wxz_exception_bound hn]
   exact f_le_wxzUpper (by omega)
@@ -312,7 +311,7 @@ theorem wxz_exact_ge92_iff_lower {n : ℕ} (hn : 92 ≤ n) :
     rw [← he,f_eq_fVal]
     exact fVal_le_of_badlyOrdered hxy
   · intro hl
-    exact (wxz_exact_iff (by omega : 4≤n)).mpr ⟨hl,wxz_upper_ge92 hn⟩
+    exact (wxz_exact_iff (by omega : 4 ≤ n)).mpr ⟨hl,wxz_upper_ge92 hn⟩
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in
