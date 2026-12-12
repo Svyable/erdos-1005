@@ -89,8 +89,10 @@ theorem rankedBadCounts_eq (n : ℕ) : rankedBadCounts n = badCounts n := by
     obtain ⟨⟨⟨x, i⟩, ⟨y, j⟩⟩, hp, he⟩ := Finset.mem_image.mp hk
     obtain ⟨hmem, hbad⟩ := Finset.mem_filter.mp hp
     obtain ⟨hx, hy⟩ := Finset.mem_product.mp hmem
-    obtain ⟨hx, rfl⟩ := (mem_rankedFarey n (x, i)).mp hx
-    obtain ⟨hy, rfl⟩ := (mem_rankedFarey n (y, j)).mp hy
+    obtain ⟨hx, hi⟩ := (mem_rankedFarey n (x, i)).mp hx
+    obtain ⟨hy, hj⟩ := (mem_rankedFarey n (y, j)).mp hy
+    dsimp only at hi hj he
+    rw [hi, hj] at he
     apply Finset.mem_image.mpr
     refine ⟨(x, y), Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨hx, hy⟩, hbad⟩, ?_⟩
     exact (countExec_eq_rank_sub n hx hbad.1).trans he
