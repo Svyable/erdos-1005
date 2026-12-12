@@ -1,9 +1,4 @@
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Push
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Data.Rat.Lemmas
-import Mathlib.Algebra.Order.Field.Rat
+import Mathlib.Tactic
 import Mathlib.Data.Set.Card
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Data.Finset.Prod
@@ -194,7 +189,7 @@ theorem exact_four_to_nine {n : ℕ} (h₄ : 4 ≤ n) (h₉ : n ≤ 9) :
     f n = expected n := by
   apply finiteCertificate_sound n h₄
   apply certificates_four_to_nine n
-  simp only [List.mem_cons, List.mem_singleton]
+  simp only [List.mem_cons]
   omega
 
 /-- Formula-table controls. These certify the stated expected values,
