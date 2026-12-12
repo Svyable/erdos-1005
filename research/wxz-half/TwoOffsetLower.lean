@@ -214,7 +214,7 @@ theorem two_offset_lower (m t r : ℕ) (hm : 1 ≤ m) (ht : 1 ≤ t)
 
 
 /-- Express the table directly at each order n, with the actual denominator bound 4t <= n. -/
-theorem two_offset_lower_for_n (n t : ℕ) (hn : 4 ≤ n) (ht : 1 ≤ t)
+theorem two_offset_lower_for_n (n t : ℕ) (_hn : 4 ≤ n) (ht : 1 ≤ t)
     (htn : 4*t ≤ n) :
     n/4 + (if n%4 = 0 then 1 else if n%4 = 3 then 4 else 2) ≤
       (fareyInterval n (left t) (right t)).ncard := by
