@@ -36,3 +36,5 @@ Candidate upper witnesses at n=15 and n=27 use (2/15,3/14) and (8/27,9/26), with
 ## Main integration
 
 Merged main `33d5884a7b8b414bfab6d1bc5b406cf2c9741a92` as a parent, preserving its separate half-case files and seven mod-four upper-bound declarations. These pre-existing results are not attributed to this change. This also removes merge conflicts that prevented Actions from starting.
+
+The first integrated CI run, `48981536675` at `653935e6c2e5113703d233519b792218fe6a90aa`, failed because the source-assembly marker omitted the new declarations while retaining their audit names. The five donor reduction declarations reported only standard axioms. The next revision inserts the declarations at a checked marker; successful certification still requires its own run.
