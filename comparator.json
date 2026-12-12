@@ -1,0 +1,1 @@
+{"challenge_module":"Challenge","definition_names":["Erdos1005.IsFarey","Erdos1005.betweenCount","Erdos1005.f"],"enable_nanoda":true,"permitted_axioms":["propext","Quot.sound","Classical.choice"],"solution_module":"Solution","theorem_names":["Erdos1005.erdos_1005","Erdos1005.erdos_1005.variants.constant"]}

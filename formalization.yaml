@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# DRAFT — not submitted. Palomar submission is Sven's per-action decision.
+version: "v0.4"
+
+project:
+  name: "Erdős Problem 1005: f(n)/n tends to 1/4 for similarly ordered Farey fractions"
+  description: >-
+    Lean 4 formalization of Erdős Problem 1005 as stated in
+    google-deepmind/formal-conjectures
+    (FormalConjectures/ErdosProblems/1005.lean, main 9c07ad10):
+    erdos_1005.variants.constant (f n / n tends to 1/4, Cipollini and
+    GPT-5.5) and the main theorem erdos_1005 (exists c > 0 with
+    f n / n tends to c, corollary at c = 1/4). The Lean formalization
+    by Cipollini, van Doorn and Aristotle is ported in
+    Solution/Port.lean with attribution; Solution.lean adds the
+    f = fVal wrapper and the corollary. No Palomar entry for 1005 in
+    the full registry scan of 2026-12-11. Classical
+    formalization/port — not new mathematics, not a novel resolution.
+  authors:
+    - "Ricky Cipollini"
+    - "Wouter van Doorn"
+    - "Sven Hardy Benson"
+  license: "unknown (ported source repository carries no top-level license file; original authors retain all rights in Solution/Port.lean)"
+  responsible_maintainers:
+    - "Sven Hardy Benson"
+
+classification:
+  arxiv: ["math.NT"]
+  msc2020: ["11B57"]
+
+sources:
+  - title: "Improved bounds for the Mayer-Erdős phenomenon on similarly ordered Farey fractions"
+    authors: ["W. van Doorn"]
+    id: "vD25b"
+    type: "paper"
+    location: "arXiv:2509.00121 (2025)"
+    relationship: "background"
+    note: "Bounds (1/12 - o(1))n <= f(n) <= n/4 + O(1) and the 1/4 conjecture, proved by Cipollini and GPT-5.5 per formal-conjectures."
+    author_endorsement: "n/a"
+  - title: "A note on Farey series"
+    authors: ["Paul Erdős"]
+    id: "Er43"
+    type: "paper"
+    location: "Quart. J. Math. Oxford Ser. (1943), 82-85"
+    relationship: "background"
+    author_endorsement: "n/a"
+
+related_formalizations:
+  - id: "https://github.com/plby/lean-proofs/blob/8822f7ddef30fadbd92e1c6ab4ed897af356af5e/src/latest/ErdosProblems/Erdos1005/Proof.lean"
+    relationship: "adapts"
+    note: "Ported verbatim apart from the module header, attribution header, and removal of the trailing #print axioms; see PORT-CHANGES.md. Wrapper f = fVal from the sibling Erdos1005.lean at the same commit."
