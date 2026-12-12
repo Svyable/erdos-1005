@@ -325,10 +325,10 @@ theorem f_nonfour_le_expected {n : ℕ} (hn : 92 ≤ n) (hmod : n%4 ≠ 0) :
   · simp only [hmod, if_false, h3]
     exact f_nonfour_two_le hm (by omega) (by omega)
 
-/-- A concrete falsifier to dropping m>=2 in the three-residue interval
-bound: the same interval contains six fractions at order seven. -/
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
+/-- A concrete falsifier to dropping m>=2 in the three-residue interval
+bound: the same interval contains six fractions at order seven. -/
 theorem order_seven_interval_control :
     countExec 7 (nonfourLeft 1) (nonfourRight 1) = 6 := by
   have hL : nonfourLeft 1 = mkRat 2 5 := by
