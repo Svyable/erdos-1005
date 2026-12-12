@@ -12,6 +12,6 @@ The pack contains s/(2s+1) for m<=s<=2m-1+floor((r+1)/2), one half, and s/(2s-1)
 
 Controls distinguish a real order-five interval, the strict numerator boundary (where a ray becomes the excluded endpoint), and raw coordinates (2,6) from the reduced rational representation.
 
-Base: main at 33d5884a7b8b414bfab6d1bc5b406cf2c9741a92. Independent core uses Lean 4.33.1 and Mathlib 0df444a360eaa60ab8c11dca51a86af692955474. Status at creation: candidate; exact-head CI required. The local workspace went offline before compilation. The new source is written independently from the mathematics and does not copy an external implementation. A canonical wrapper will be audited separately before its status is claimed.
+Base: main at 33d5884a7b8b414bfab6d1bc5b406cf2c9741a92. Independent core uses Lean 4.33.1 and Mathlib 0df444a360eaa60ab8c11dca51a86af692955474. Status at creation: candidate; exact-head CI required. The local workspace went offline before compilation. The new source is written independently from the mathematics and does not copy an external implementation. Solution/OffsetTwo.lean transfers the bound to the canonical definitions and receives a separate exact-head audit under the repository toolchain. Its not-minimizer theorem explicitly requires the all-residue upper bound f(n)<=U(n); that hypothesis is not smuggled in from concurrent work.
 
 The denominator-offset-one cases, general non-half case, effective analytic tail, and finite certification remain separate. Existing upper-witness and finite-checker threads are not duplicated.

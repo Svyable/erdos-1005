@@ -6,6 +6,7 @@ on:
       - 'Solution/OffsetTwo.lean'
       - 'research/wxz-offset-two/**'
       - 'scripts/verify-offset-two.py'
+      - 'scripts/verify-offset-two-interface.py'
       - '.github/workflows/offset-two.yml'
   workflow_dispatch:
 permissions:
@@ -39,4 +40,28 @@ jobs:
         with:
           name: offset-two-core-audit
           path: offset-two-audit.log
+          if-no-files-found: ignore
+  canonical:
+    needs: core
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          build: false
+      - name: Build canonical imports
+        run: |
+          lake exe cache get
+          lake build Solution Solution.OffsetTwoCore
+      - name: Compile and audit canonical interface
+        run: python3 scripts/verify-offset-two-interface.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: offset-two-interface-audit
+          path: offset-two-interface-audit.log
           if-no-files-found: ignore
