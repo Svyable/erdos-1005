@@ -67,7 +67,14 @@ jobs:
                    'Erdos1005Exact.twentyseven_exception_upper',
                    'Erdos1005.wxz_elementary_uniform_lower_false',
                    'Erdos1005.wxz_fifteen_exception_upper',
-                   'Erdos1005.wxz_twentyseven_exception_upper']
+                   'Erdos1005.wxz_twentyseven_exception_upper',
+                   'Erdos1005.four_integer_class',
+                   'Erdos1005.fourCandidates_card',
+                   'Erdos1005.four_mem_candidates',
+                   'Erdos1005.between_four_le',
+                   'Erdos1005.wxz_four_value',
+                   'Erdos1005.wxz_upper_four',
+                   'Erdos1005.f_four_mul_le']
           for name in names:
               m = re.search(re.escape("'" + name + "'") +
                             r" depends on axioms: \[([^\]]*)\]", s)
