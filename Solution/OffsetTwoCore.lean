@@ -1,12 +1,14 @@
-import Mathlib.Data.Rat.Lemmas
-import Mathlib.Data.Set.Card
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Data.Finset.Prod
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Data.Rat.Lemmas
+public import Mathlib.Data.Set.Card
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Data.Finset.Prod
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 Exact two-sided Farey packing for denominator offset two.
@@ -19,6 +21,8 @@ The remaining cases of the exact formula are separate obligations.
 -/
 
 set_option warningAsError true
+
+@[expose] public section
 
 namespace WXZOffsetTwo
 
