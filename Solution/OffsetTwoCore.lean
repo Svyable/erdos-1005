@@ -96,7 +96,7 @@ private theorem farey_finite (n : ℕ) : {q : ℚ | IsFarey n q}.Finite := by
 private theorem half_mem {n a : ℕ} (hn : 2 ≤ n) :
     IsFarey n (1 / 2) ∧ left a < (1 / 2 : ℚ) ∧ (1 / 2 : ℚ) < right a := by
   have ha : (0 : ℚ) ≤ a := by positivity
-  have hhalf : (1 / 2 : ℚ).den ≤ 2 := by simpa using den_le 1 2 (by omega)
+  have hhalf : (1 / 2 : ℚ).den ≤ 2 := by exact den_le 1 2 (by omega)
   refine ⟨⟨by norm_num, by norm_num, hhalf.trans hn⟩, ?_, ?_⟩
   · unfold left
     apply (div_lt_iff₀ (by positivity : (0 : ℚ) < 2 * a + 2)).mpr
@@ -296,9 +296,9 @@ theorem reduced_coordinate_control :
   have he : (2 : ℚ) / 6 = (1 : ℚ) / 3 := by norm_num
   rw [he]
   have hn : ((1 : ℚ) / 3).num = 1 := by
-    simpa using (Rat.num_div_eq_of_coprime (a := 1) (b := 3) (by norm_num) (by decide))
+    exact (Rat.num_div_eq_of_coprime (a := 1) (b := 3) (by norm_num) (by decide))
   have hd : (((1 : ℚ) / 3).den : ℤ) = 3 := by
-    simpa using (Rat.den_div_eq_of_coprime (a := 1) (b := 3) (by norm_num) (by decide))
+    exact (Rat.den_div_eq_of_coprime (a := 1) (b := 3) (by norm_num) (by decide))
   rw [hn, hd]
   norm_num
 
