@@ -54,3 +54,22 @@ design).
 
 Submission to Palomar and any upstream formal-conjectures PR are
 Sven's per-action decisions; nothing here has been submitted.
+
+## Wang–Xie–Zhao exact formula: interface only, NOT proved here
+
+Wang–Xie–Zhao (arXiv:2608.15681, Theorem 1.3) give the exact value
+`f(n) = U(n) − 2` for n ∈ {15, 27}, `U(n) − 1` for
+n ∈ {7, 9, 11, 15, 19, 23, 25, 27, 31, 35, 39, 49, 51, 63, 91} ∖ {15, 27},
+and `U(n)` otherwise, where `U(4m) = m+1`, `U(4m+1) = U(4m+2) = m+2`,
+`U(4m+3) = m+4`. `Solution.lean` pins this as `wxzValue` and proves
+only the interface: `wxz_exact_iff` (the formula is equivalent to the
+pair of all-n Farey bounds `wxz_lower`/`wxz_upper`, stated in the
+blocking comment), `f_attained`, and the explicit bound
+`f n ≤ n/4 + 6`. The all-n exact inequalities are **not** proved in
+this package; finite verification through n = 160 (two independent
+Farey generations) lives in Svyable/erdos-650 `research/f3/check_f3.py`
+and is not an all-n certification. No Palomar duplicate clearance for
+the exact formula is claimed. The license flag above is unchanged:
+the ported `Solution/Port.lean` has no verified license, so this
+package remains reference-only for submission purposes until that is
+resolved.
