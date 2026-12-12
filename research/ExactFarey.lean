@@ -161,8 +161,9 @@ set_option maxHeartbeats 0 in
 asymptotic port. -/
 theorem exact_four_to_nine {n : ℕ} (h₁ : 4 ≤ n) (h₂ : n ≤ 9) :
     f n = expected n := by
-  rw [f_eq_exec n h₁]
-  interval_cases n <;> decide +kernel
+  apply exact_of_bounds n h₁
+  · interval_cases n <;> decide +kernel
+  · interval_cases n <;> decide +kernel
 
 /-- An executable count gives an upper bound at any actual bad pair. -/
 theorem f_le_countExec (n : ℕ) (hn : 4 ≤ n) (x y : ℚ)
