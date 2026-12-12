@@ -4,8 +4,7 @@ import Mathlib.Data.Set.Card
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Positivity.Basic
 import Mathlib.Tactic.Ring
 
 /-!
@@ -143,8 +142,7 @@ theorem doubled_mem_ray {m len : ℕ} (hlen : 0 < len) {q : ℚ}
   have hm0 : (0 : ℚ) ≤ m := by positivity
   have h1 : (2*((m : ℚ)+1)-1) ≠ 0 := by linarith
   have h2 : (4*(m : ℚ)+2) ≠ 0 := by positivity
-  field_simp [h1, h2]
-  ring
+  exact (div_eq_div_iff h1 h2).mpr (by ring)
 
 theorem mem_twoCandidates {m : ℕ} (hm : 1 ≤ m) {q : ℚ}
     (hb : (q.den : ℤ) ≤ 4*(m : ℤ)+2)
@@ -241,13 +239,13 @@ theorem endpoint_data {m : ℕ} (hm : 1 ≤ m) :
   have hLp : (0 : ℤ) < ((4*m+1 : ℕ) : ℤ) := by omega
   have hRp : (0 : ℤ) < ((4*m : ℕ) : ℤ) := by omega
   have hLn := Rat.num_div_eq_of_coprime (a := ((2*m : ℕ) : ℤ)) hLp
-    (by simpa using hL)
+    (by simpa only [Int.natAbs_natCast] using hL)
   have hLd := Rat.den_div_eq_of_coprime (a := ((2*m : ℕ) : ℤ)) hLp
-    (by simpa using hL)
+    (by simpa only [Int.natAbs_natCast] using hL)
   have hRn := Rat.num_div_eq_of_coprime (a := ((2*m+1 : ℕ) : ℤ)) hRp
-    (by simpa using hR)
+    (by simpa only [Int.natAbs_natCast] using hR)
   have hRd := Rat.den_div_eq_of_coprime (a := ((2*m+1 : ℕ) : ℤ)) hRp
-    (by simpa using hR)
+    (by simpa only [Int.natAbs_natCast] using hR)
   refine ⟨by simpa [left] using hLn, ?_, by simpa [right] using hRn, ?_⟩
   · have h : ((left m).den : ℤ) = ((4*m+1 : ℕ) : ℤ) := by
       simpa [left] using hLd
@@ -278,8 +276,10 @@ def sevenCandidates : Finset ℚ := {1/5, 1/4, 2/7, 1/3}
 theorem seven_integer_mem {a : ℤ} {b : ℕ} (hb0 : 0 < b) (hb : b ≤ 7)
     (hl : (b : ℤ) < 6*a) (hr : 5*a < 2*(b : ℤ)) :
     (a : ℚ)/(b : ℚ) ∈ sevenCandidates := by
-  have ha : 1 ≤ a ∧ a ≤ 2 := by omega
-  interval_cases b <;> interval_cases a <;> norm_num [sevenCandidates] at *
+  have hcases : (a=1 ∧ b=3) ∨ (a=1 ∧ b=4) ∨ (a=1 ∧ b=5) ∨
+      (a=2 ∧ b=6) ∨ (a=2 ∧ b=7) := by omega
+  rcases hcases with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+    norm_num [sevenCandidates]
 
 /-- Order seven uses 1/6 and 2/5, with at most four between terms. -/
 theorem between_seven_le :
@@ -303,13 +303,29 @@ theorem seven_endpoints_bad :
     (0 ≤ (2/5 : ℚ) ∧ (2/5 : ℚ) ≤ 1 ∧ (2/5 : ℚ).den ≤ 7) ∧
     (1/6 : ℚ) < 2/5 ∧ (1/6 : ℚ).num < (2/5 : ℚ).num ∧
     (2/5 : ℚ).den < (1/6 : ℚ).den := by
-  norm_num
+  have hnL : (1/6 : ℚ).num = 1 :=
+    Rat.num_div_eq_of_coprime (a := (1 : ℤ)) (b := (6 : ℤ)) (by decide) (by decide)
+  have hdL : (1/6 : ℚ).den = 6 := by
+    have h := Rat.den_div_eq_of_coprime (a := (1 : ℤ)) (b := (6 : ℤ)) (by decide) (by decide)
+    exact_mod_cast h
+  have hnR : (2/5 : ℚ).num = 2 :=
+    Rat.num_div_eq_of_coprime (a := (2 : ℤ)) (b := (5 : ℤ)) (by decide) (by decide)
+  have hdR : (2/5 : ℚ).den = 5 := by
+    have h := Rat.den_div_eq_of_coprime (a := (2 : ℤ)) (b := (5 : ℤ)) (by decide) (by decide)
+    exact_mod_cast h
+  norm_num [hnL, hdL, hnR, hdR]
 
 /-- The m>=2 premise in the generic 4m+3 classification cannot be dropped. -/
 theorem order_seven_falsifier :
     left 1 < (5/7 : ℚ) ∧ (5/7 : ℚ) < right 1 ∧
     (5/7 : ℚ).den ≤ 7 ∧ (5/7 : ℚ) ∉ threeCandidates 1 := by
-  norm_num [left, right, threeCandidates, ray, Finset.range_succ]
+  have hd : (5/7 : ℚ).den = 7 := by
+    have h := Rat.den_div_eq_of_coprime (a := (5 : ℤ)) (b := (7 : ℤ)) (by decide) (by decide)
+    exact_mod_cast h
+  refine ⟨by norm_num [left], by norm_num [right], by omega, ?_⟩
+  norm_num [threeCandidates, ray]
+  intro j hj
+  rcases (show j=0 ∨ j=1 ∨ j=2 by omega) with rfl | rfl | rfl <;> norm_num
 
 #print axioms two_integer_class
 #print axioms three_integer_class

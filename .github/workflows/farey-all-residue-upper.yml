@@ -11,7 +11,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: farey-all-residue-upper-${{ github.ref }}
+  group: farey-all-residue-upper-${{ github.event.pull_request.head.ref || github.ref_name }}
   cancel-in-progress: true
 jobs:
   audit:
@@ -31,6 +31,7 @@ jobs:
           git rev-parse HEAD
           lake env lean --version
           lake exe cache get
+          lake build Solution.NonFourUpperCore
           lake build Solution.NonFourUpper
       - name: Audit core and canonical wrappers
         run: |
@@ -38,4 +39,6 @@ jobs:
           lake env lean -DwarningAsError=true Solution/NonFourUpperCore.lean | tee nonfour-core-axioms.txt
           lake env lean -DwarningAsError=true Solution/NonFourUpper.lean | tee nonfour-upper-axioms.txt
           python3 scripts/audit-nonfour-upper.py
+          python3 scripts/replay-nonfour-upper.py
+          python3 -O scripts/replay-nonfour-upper.py
           echo FAREY_ALL_RESIDUE_EXIT=0
