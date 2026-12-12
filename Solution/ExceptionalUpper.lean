@@ -58,7 +58,8 @@ theorem farey_mem_clipped {n K : ℕ} {q y : ℚ}
   · exact Finset.mem_range.mpr (by omega)
   · exact Finset.mem_Icc.mpr ⟨q.pos,hF.2.2⟩
   · change (q.num.natAbs : ℚ)/(q.den : ℚ)=q
-    have hc : (q.num.natAbs : ℚ)=(q.num : ℚ) := by exact_mod_cast hcast
+    have hc : (q.num.natAbs : ℚ)=(q.num : ℚ) := by
+      simpa only [Int.cast_natCast] using congrArg (fun z : ℤ => (z : ℚ)) hcast
     rw [hc,Rat.num_div_den]
 
 theorem between_le_clipped {n K : ℕ} {x y : ℚ} (hy : 0 ≤ y)
