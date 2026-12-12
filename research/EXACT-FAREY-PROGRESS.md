@@ -3,6 +3,7 @@
 ## Source revisions
 
 - PR #3: `e1aa3cdc8fd3d43a474ae1591cf21bea44da4de3`, finite checker that failed on `Int.instConditionallyCompleteLinearOrder`.
+- Concurrent PR #3 repair: `207c4a5d20c682e83ce7e95c2e51a95f8ee066c9`, merged into this branch; preserve its kernel decision mode and warning fixes.
 - PR #4: `c39c86496fdbfaec8571f99826b73334499fa13c`, exact enumeration and minimum reduction.
 - Wang–Xie–Zhao, [arXiv:2608.15681v1, Theorem 1.3](https://arxiv.org/html/2608.15681v1#S5): known mathematics, no novelty claim.
 
@@ -16,7 +17,7 @@ The target definitions `Erdos1005.f`, `BadlyOrdered`, `betweenCount`, and the WX
 
 Local compilation was interrupted by shared-environment disk and memory exhaustion, followed by an offline workspace. These changes are candidates until the Actions run for this exact head passes. Prior green evidence for PR #4 is not transferred to the integration.
 
-CI builds the project, then checks both `research/ExactFarey.lean` and `Solution.lean` with warnings as errors. Named transitive axiom sets must be subsets of `propext`, `Classical.choice`, `Quot.sound`; no `native_decide`, custom axiom, or admitted theorem is introduced.
+CI explicitly checks out the pull request head, builds the project, then checks both `research/ExactFarey.lean` and `Solution.lean` with warnings as errors. Named transitive axiom sets must be subsets of `propext`, `Classical.choice`, `Quot.sound`; no `native_decide`, custom axiom, or admitted theorem is introduced.
 
 ## Exact remaining wall
 

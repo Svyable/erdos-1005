@@ -263,7 +263,7 @@ set_option maxHeartbeats 0 in
 theorem wxz_exact_four_to_nine {n : ℕ} (h₁ : 4 ≤ n) (h₂ : n ≤ 9) :
     f n = wxzValue n := by
   apply (gridCheck_iff_exact h₁).mp
-  interval_cases n <;> decide
+  interval_cases n <;> decide +kernel
 
 /-
 BLOCKED: remaining finite orders and the analytic tail.
