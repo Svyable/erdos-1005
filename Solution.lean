@@ -355,8 +355,8 @@ def gridBadPairs (n : ℕ) : Finset (ℚ × ℚ) :=
 theorem mem_gridBadPairs {n : ℕ} {p : ℚ × ℚ} :
     p ∈ gridBadPairs n ↔ BadlyOrdered n p.1 p.2 := by
   rcases p with ⟨x,y⟩
-  simp only [gridBadPairs, Finset.mem_filter, Finset.mem_product,
-    mem_fareyGrid, BadlyOrdered, and_assoc]
+  simp only [gridBadPairs, Finset.mem_filter, Finset.product_eq_sprod,
+    Finset.mem_product, mem_fareyGrid, BadlyOrdered, and_assoc]
 
 def gridValues (n : ℕ) : Finset ℕ :=
   (gridBadPairs n).image (fun p => (gridBetween n p.1 p.2).card)
