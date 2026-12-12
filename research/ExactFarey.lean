@@ -1,4 +1,9 @@
-import Mathlib.Tactic
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Push
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Data.Rat.Lemmas
+import Mathlib.Algebra.Order.Field.Rat
 import Mathlib.Data.Set.Card
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Data.Finset.Prod
@@ -162,5 +167,75 @@ theorem exact_of_bounds (n : ℕ) (hn : 4 ≤ n)
 #print axioms mem_badCounts
 #print axioms f_eq_exec
 #print axioms exact_of_bounds
+
+
+/-- Exact kernel-reducible certificate, using the natural-denominator
+enumerator above. Its witnesses count strictly intervening fractions. -/
+def finiteCertificate (n : ℕ) : Prop :=
+  (∀ k ∈ badCounts n, expected n ≤ k) ∧ expected n ∈ badCounts n
+
+instance (n : ℕ) : Decidable (finiteCertificate n) := by
+  unfold finiteCertificate
+  infer_instance
+
+theorem finiteCertificate_sound (n : ℕ) (hn : 4 ≤ n)
+    (h : finiteCertificate n) : f n = expected n :=
+  exact_of_bounds n hn h.1 h.2
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem certificates_four_to_nine :
+    ∀ n ∈ ([4, 5, 6, 7, 8, 9] : List ℕ), finiteCertificate n := by
+  decide
+
+/-- Repairs the formerly failing finite lane without importing the
+unrelated asymptotic formalization. This theorem covers exactly 4..9. -/
+theorem exact_four_to_nine {n : ℕ} (h₄ : 4 ≤ n) (h₉ : n ≤ 9) :
+    f n = expected n := by
+  apply finiteCertificate_sound n h₄
+  apply certificates_four_to_nine n
+  simp only [List.mem_cons, List.mem_singleton]
+  omega
+
+/-- Formula-table controls. These certify the stated expected values,
+not the unproved Farey lower bounds at the large cutoff points. -/
+theorem expected_boundary_controls :
+    expected 4 = 2 ∧ expected 9 = 3 ∧
+    expected 15 = 5 ∧ expected 27 = 8 ∧
+    expected 91 = 25 ∧ expected 92 = 24 ∧
+    expected 5000 = 1251 ∧ expected 5001 = 1252 ∧
+    expected 5504797 = 1376201 ∧ expected 5504798 = 1376201 := by
+  decide
+
+/-- Endpoints do not count as strictly intervening Farey fractions. -/
+theorem strict_endpoint_control :
+    countExec 4 (mkRat 1 4) (mkRat 2 3) = 2 := by
+  decide
+
+/-- The proposed value one at order four fails the certified minimum. -/
+theorem false_value_control : f 4 ≠ 1 := by
+  rw [exact_four_to_nine (by decide) (by decide)]
+  decide
+
+/-- Exact remaining obligations are explicit, with no unproved declaration
+introduced. A finite upper/lower certificate and a tail theorem suffice. -/
+theorem exact_of_cutoff (K : ℕ)
+    (finite : ∀ n : ℕ, 10 ≤ n → n < K → finiteCertificate n)
+    (tail : ∀ n : ℕ, 4 ≤ n → K ≤ n → f n = expected n) :
+    ∀ n : ℕ, 4 ≤ n → f n = expected n := by
+  intro n hn
+  by_cases hsmall : n ≤ 9
+  · exact exact_four_to_nine hn hsmall
+  · by_cases hlarge : K ≤ n
+    · exact tail n hn hlarge
+    · exact finiteCertificate_sound n hn (finite n (by omega) (by omega))
+
+#print axioms finiteCertificate_sound
+#print axioms certificates_four_to_nine
+#print axioms exact_four_to_nine
+#print axioms expected_boundary_controls
+#print axioms strict_endpoint_control
+#print axioms false_value_control
+#print axioms exact_of_cutoff
 
 end Erdos1005Exact
