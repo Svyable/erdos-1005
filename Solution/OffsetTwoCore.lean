@@ -83,6 +83,7 @@ private theorem farey_finite (n : ℕ) : {q : ℚ | IsFarey n q}.Finite := by
     have hq' : (q.num : ℚ) ≤ q.den := by
       simpa using (div_le_iff₀ hp).mp hle
     have hq'' : q.num ≤ (q.den : ℤ) := by exact_mod_cast hq'
+    have hdn := hq.2.2
     apply Finset.mem_image.mpr
     refine ⟨(q.num.toNat, q.den), Finset.mem_product.mpr
       ⟨Finset.mem_range.mpr (by omega), Finset.mem_Icc.mpr ⟨q.pos, hq.2.2⟩⟩, ?_⟩
@@ -95,7 +96,8 @@ private theorem farey_finite (n : ℕ) : {q : ℚ | IsFarey n q}.Finite := by
 private theorem half_mem {n a : ℕ} (hn : 2 ≤ n) :
     IsFarey n (1 / 2) ∧ left a < (1 / 2 : ℚ) ∧ (1 / 2 : ℚ) < right a := by
   have ha : (0 : ℚ) ≤ a := by positivity
-  refine ⟨⟨by norm_num, by norm_num, by norm_num; omega⟩, ?_, ?_⟩
+  have hhalf : (1 / 2 : ℚ).den = 2 := by decide
+  refine ⟨⟨by norm_num, by norm_num, by simpa only [hhalf] using hn⟩, ?_, ?_⟩
   · unfold left
     apply (div_lt_iff₀ (by positivity : (0 : ℚ) < 2 * a + 2)).mpr
     linarith
@@ -103,7 +105,7 @@ private theorem half_mem {n a : ℕ} (hn : 2 ≤ n) :
     apply (lt_div_iff₀ (by positivity : (0 : ℚ) < 2 * a + 1)).mpr
     linarith
 
-private theorem lowRay_mem {m k a n s : ℕ} (hm : 1 ≤ m)
+private theorem lowRay_mem {m k a n s : ℕ} (_hm : 1 ≤ m)
     (ha : a < 2 * m) (hsm : m ≤ s) (hsk : s ≤ k) (hkn : 2 * k + 1 ≤ n) :
     IsFarey n (lowRay s) ∧ left a < lowRay s ∧ lowRay s < right a := by
   have hsa : (a : ℚ) < 2 * s := by exact_mod_cast (show a < 2 * s by omega)
@@ -117,7 +119,7 @@ private theorem lowRay_mem {m k a n s : ℕ} (hm : 1 ≤ m)
     nlinarith
   · exact (lowRay_lt_half s).trans (half_mem (a := a) (by omega : 2 ≤ n)).2.2
 
-private theorem highRay_mem {m j a n s : ℕ} (hm : 1 ≤ m)
+private theorem highRay_mem {m j a n s : ℕ} (_hm : 1 ≤ m)
     (ha : a < 2 * m) (hsm : 2 * m + 1 ≤ s) (hsj : s ≤ j)
     (hjn : 2 * j - 1 ≤ n) :
     IsFarey n (highRay s) ∧ left a < highRay s ∧ highRay s < right a := by
@@ -169,8 +171,9 @@ theorem pack_card (m k j : ℕ) :
       exact (half_lt_highRay hs').ne he.symm
   have hhi : Set.InjOn highRay ↑(Finset.Icc (2 * m + 1) j) := by
     intro s hs t ht he
-    exact highRay_injOn (by have := (Finset.mem_Icc.mp hs).1; omega)
-      (by have := (Finset.mem_Icc.mp ht).1; omega) he
+    have hs1 : 1 ≤ s := by have := (Finset.mem_Icc.mp hs).1; omega
+    have ht1 : 1 ≤ t := by have := (Finset.mem_Icc.mp ht).1; omega
+    exact highRay_injOn hs1 ht1 he
   rw [pack, Finset.card_insert_of_notMem hn, Finset.card_union_of_disjoint hd,
     Finset.card_image_of_injective _ lowRay_injective, Finset.card_image_iff.mpr hhi,
     Nat.card_Icc, Nat.card_Icc]
@@ -215,7 +218,7 @@ theorem reduced_offset_bound {m r : ℕ} {x : ℚ} (hr : r ≤ 3)
   by_contra h
   have he : x.num = 2 * (m : ℤ) := by omega
   have hde : x.den = 4 * m + 2 := by omega
-  have habs : x.num.natAbs = 2 * m := by rw [he]; simp
+  have habs : x.num.natAbs = 2 * m := by omega
   have hc : Nat.Coprime (2 * m) (4 * m + 2) := by
     simpa only [habs, hde] using x.reduced
   have hdiv : 2 ∣ Nat.gcd (2 * m) (4 * m + 2) :=
@@ -276,20 +279,21 @@ theorem bad_pair_lower {m r : ℕ} {x y : ℚ} (hm : 1 ≤ m) (hr : r ≤ 3)
 
 /-- Positive control: the denominator-offset-two interval at order five has at least four terms. -/
 theorem order_five_control : 4 ≤ betweenCount 5 (1 / 4) (2 / 3) := by
-  simpa [left, right] using (residue_lower (m := 1) (r := 1) (a := 1)
-    (by omega) (by omega) (by omega))
+  have h := residue_lower (m := 1) (r := 1) (a := 1)
+    (by omega) (by omega) (by omega)
+  norm_num [left, right] at h
+  exact h
 
 /-- The strict numerator hypothesis cannot be weakened before reducedness is used. -/
 theorem boundary_ray_is_endpoint (m : ℕ) : left (2 * m) = lowRay m := by
   unfold left lowRay
   push_cast
   field_simp
-  ring
 
 /-- Raw coordinates (2,6) are not the reduced coordinates used by the theorem. -/
 theorem reduced_coordinate_control :
     ((((2 : ℚ) / 6).den : ℤ) - 2 * ((2 : ℚ) / 6).num) = 1 := by
-  norm_num
+  decide
 
 end WXZOffsetTwo
 
