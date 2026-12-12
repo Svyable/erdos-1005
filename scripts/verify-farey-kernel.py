@@ -11,7 +11,7 @@ pin = "0df444a360eaa60ab8c11dca51a86af692955474"
 actual = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=mathlib, text=True).strip()
 if actual != pin:
     raise SystemExit("Mathlib pin mismatch: " + actual)
-version = subprocess.check_output(["lean", "--version"], text=True)
+version = subprocess.check_output(["lean", "--version"], cwd=mathlib, text=True)
 if "version 4.33.1," not in version:
     raise SystemExit("Lean pin mismatch: " + version)
 source = root / "research" / "ExactFarey.lean"
