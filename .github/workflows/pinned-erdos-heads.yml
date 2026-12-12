@@ -21,7 +21,7 @@ jobs:
             source_sha: '87ffd4d5a08200de1680699b9155a4ccbf51e4b5'
           - target: '677'
             repository: 'Svyable/unsolved-math-lab'
-            source_sha: 'b05631b6ee28fa3ba69b8fdd4d291b1df5145002'
+            source_sha: '1130ee7548e9de7e4bbfff1898f3e25ba2991887'
           - target: '460'
             repository: 'Svyable/erdos-460'
             source_sha: 'd2d16ff2a875ceb0de0d3988ff894bcf5add386c'
