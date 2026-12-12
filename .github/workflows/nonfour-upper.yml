@@ -1,0 +1,66 @@
+name: Exact Farey middle-residue upper bounds
+on:
+  pull_request:
+    paths:
+      - 'Solution/NonfourUpper.lean'
+      - '.github/workflows/nonfour-upper.yml'
+      - 'Solution.lean'
+      - 'Solution/Port.lean'
+      - 'lakefile.toml'
+      - 'lake-manifest.json'
+      - 'lean-toolchain'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nonfour-upper-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  nonfour-upper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          build: false
+      - name: Build existing exact-formula interface
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          cat lean-toolchain
+          lake env lean --version
+          lake exe cache get
+          lake build Solution
+      - name: Check middle-residue witnesses and named axioms
+        run: |
+          set -euo pipefail
+          git -C .lake/packages/mathlib rev-parse HEAD
+          lake env lean -DwarningAsError=true Solution/NonfourUpper.lean | tee nonfour-axioms.txt
+          python3 - <<'PY'
+          import pathlib, re
+          source = pathlib.Path("Solution/NonfourUpper.lean").read_text()
+          if re.search(r"\b(sorry|admit|native_decide|axiom)\b", source):
+              raise SystemExit("Forbidden proof-escape token in audited source")
+          log = pathlib.Path("nonfour-axioms.txt").read_text()
+          names = ["middle_integer_class", "middle_num_den", "badlyOrdered_middle",
+                   "middleCandidates_card", "middle_mem_candidates", "between_middle_le",
+                   "f_four_mul_add_one_le", "f_four_mul_add_two_le", "wxz_two_value",
+                   "wxz_upper_two", "wxz_upper_one", "middle_third_residue_falsifier"]
+          for short in names:
+              name = "Erdos1005." + short
+              m = re.search(re.escape("'" + name + "'") +
+                            r" depends on axioms:\s*\[([^\]]*)\]", log)
+              if m:
+                  axioms = {x.strip() for x in m.group(1).split(",") if x.strip()}
+              elif "'" + name + "' does not depend on any axioms" in log:
+                  axioms = set()
+              else:
+                  raise SystemExit("Missing named axiom report: " + name)
+              assert axioms <= {"propext", "Classical.choice", "Quot.sound"}, (name, axioms)
+              print(name, sorted(axioms))
+          print("MIDDLE_RESIDUE_KERNEL_EXIT=0; 12 named audits passed")
+          PY
