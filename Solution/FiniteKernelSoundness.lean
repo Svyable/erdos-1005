@@ -57,15 +57,17 @@ theorem gridCheckAt_iff_domain_and_exact {n value : ℕ} :
 
 /-- The canonical empty-set default at order three is exactly zero. -/
 theorem f_three_zero : f 3 = 0 := by
-  rw [f_eq_fVal]
-  have hempty : {k : ℕ | ∃ x y : ℚ, BadlyOrdered 3 x y ∧
-      betweenCount 3 x y = k} = ∅ := by
-    apply Set.eq_empty_iff_forall_notMem.mpr
-    intro k hk
-    have hmem : k ∈ gridValues 3 := (mem_gridValues (n := 3) (k := k)).mpr hk
-    rw [grid_values_three_empty] at hmem
-    exact Finset.notMem_empty k hmem
-  simp only [fVal, hempty, Nat.sInf_empty]
+  have hzero (n : ℕ) (hgrid : gridValues n = ∅) : f n = 0 := by
+    rw [f_eq_fVal]
+    have hempty : {k : ℕ | ∃ x y : ℚ, BadlyOrdered n x y ∧
+        betweenCount n x y = k} = ∅ := by
+      apply Set.eq_empty_iff_forall_notMem.mpr
+      intro k hk
+      have hmem : k ∈ gridValues n := (mem_gridValues (n := n) (k := k)).mpr hk
+      rw [hgrid] at hmem
+      exact Finset.notMem_empty k hmem
+    simp only [fVal, hempty, Nat.sInf_empty]
+  exact hzero 3 grid_values_three_empty
 
 /-- Falsifier of the unrestricted equivalence "the minimum equals the
 proposed value iff the checker accepts": at order three the minimum is
