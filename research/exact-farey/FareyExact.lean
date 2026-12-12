@@ -111,6 +111,13 @@ theorem exact_seven : f 7 = exactValue 7 := by
   · decide +kernel
   · decide +kernel
 
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 10000000 in
+theorem exact_through_eleven (n : ℕ) (hlo : 4 ≤ n) (hhi : n ≤ 11) :
+    f n = exactValue n := by
+  interval_cases n <;> apply f_eq_of_values <;> decide +kernel
+
+#print axioms exact_through_eleven
 #print axioms mem_fareyFinset
 #print axioms count_eq
 #print axioms mem_values
@@ -122,7 +129,7 @@ end Erdos1005
 
 /-
 Lean 4.35.0-rc2, mathlib 065356127b1dc0016f66b7283ce0ce2c4055aa55.
-Strict standalone check exit 0; six declarations, standard axioms only.
+Strict standalone check exit 0; seven declarations, standard axioms only.
 The finite tests use decide +kernel, not native_decide.
 Exact FC definitions of IsFarey, betweenCount, f reproduced verbatim
 up to formatting. IsFarey membership and Set.ncard transport certified.
