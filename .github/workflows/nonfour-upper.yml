@@ -1,4 +1,4 @@
-name: Exact Farey middle-residue upper bounds
+name: Exact Farey middle interval and lower bound
 on:
   pull_request:
     paths:
@@ -49,7 +49,11 @@ jobs:
           names = ["middle_integer_class", "middle_num_den", "badlyOrdered_middle",
                    "middleCandidates_card", "middle_mem_candidates", "between_middle_le",
                    "f_four_mul_add_one_le", "f_four_mul_add_two_le", "wxz_two_value",
-                   "wxz_upper_two", "wxz_upper_one", "middle_third_residue_falsifier"]
+                   "wxz_upper_two", "wxz_upper_one", "middle_third_residue_falsifier",
+                   "middleCandidates_card_eq", "middleCandidates_mem_interval",
+                   "between_middle_ge", "between_middle_exact", "middle_nested",
+                   "elemR_middle", "badlyOrdered_middle_lower",
+                   "even_half_crossing_lower_middle", "middle_nesting_falsifier"]
           for short in names:
               name = "Erdos1005." + short
               m = re.search(re.escape("'" + name + "'") +
@@ -62,5 +66,5 @@ jobs:
                   raise SystemExit("Missing named axiom report: " + name)
               assert axioms <= {"propext", "Classical.choice", "Quot.sound"}, (name, axioms)
               print(name, sorted(axioms))
-          print("MIDDLE_RESIDUE_KERNEL_EXIT=0; 12 named audits passed")
+          print("MIDDLE_RESIDUE_KERNEL_EXIT=0; 21 named audits passed")
           PY
