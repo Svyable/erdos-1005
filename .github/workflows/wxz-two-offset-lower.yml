@@ -44,7 +44,7 @@ jobs:
           if re.search(r"\b(sorry|admit|native_decide)\b|^\s*(axiom|constant)\s", src.read_text(), re.M):
               raise SystemExit("Forbidden proof escape")
           log = (pathlib.Path(os.environ["RUNNER_TEMP"]) / "two-offset.log").read_text()
-          names = ["interval_nested", "ray_injective", "ray_half_lower", "three_residue_lower", "two_offset_lower"]
+          names = ["interval_nested", "ray_injective", "ray_half_lower", "three_residue_lower", "two_offset_lower", "two_offset_lower_for_n", "reduced_two_offset_parameters", "canonical_two_offset_lower", "strict_endpoint_control", "nesting_hypothesis_falsifier", "lower_ray_cutoff_falsifier"]
           for name in names:
               matches = re.findall(r"'WXZTwoOffset\." + name + r"' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)", log)
               if len(matches) != 1:
