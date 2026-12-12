@@ -206,14 +206,20 @@ theorem gridBetween_card (n : ℕ) (x y : ℚ) :
   rw [← he, Set.ncard_coe_finset]
 
 def gridBadPairs (n : ℕ) : Finset (ℚ × ℚ) :=
-  ((fareyGrid n).product (fareyGrid n)).filter
+  ((fareyGrid n) ×ˢ (fareyGrid n)).filter
     (fun p => p.1 < p.2 ∧ p.1.num < p.2.num ∧ p.2.den < p.1.den)
 
 theorem mem_gridBadPairs {n : ℕ} {p : ℚ × ℚ} :
     p ∈ gridBadPairs n ↔ BadlyOrdered n p.1 p.2 := by
-  rcases p with ⟨x, y⟩
-  simp only [gridBadPairs, Finset.mem_filter, Finset.mem_product,
-    mem_fareyGrid, BadlyOrdered, and_assoc]
+  constructor
+  · intro h
+    obtain ⟨hp, hlt, hnum, hden⟩ := Finset.mem_filter.mp h
+    obtain ⟨hx, hy⟩ := Finset.mem_product.mp hp
+    exact ⟨mem_fareyGrid.mp hx, mem_fareyGrid.mp hy, hlt, hnum, hden⟩
+  · rintro ⟨hx, hy, hlt, hnum, hden⟩
+    exact Finset.mem_filter.mpr
+      ⟨Finset.mem_product.mpr ⟨mem_fareyGrid.mpr hx, mem_fareyGrid.mpr hy⟩,
+        hlt, hnum, hden⟩
 
 def gridValues (n : ℕ) : Finset ℕ :=
   (gridBadPairs n).image (fun p => (gridBetween n p.1 p.2).card)
