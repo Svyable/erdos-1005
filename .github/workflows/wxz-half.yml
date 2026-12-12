@@ -1,0 +1,44 @@
+name: WXZ exceptional half case
+on:
+  pull_request:
+    paths:
+      - 'research/wxz-half/**'
+      - '.github/workflows/wxz-half.yml'
+  push:
+    paths:
+      - 'research/wxz-half/**'
+      - '.github/workflows/wxz-half.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-half-case:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pinned Mathlib
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          git clone --filter=blob:none https://github.com/leanprover-community/mathlib4.git "$RUNNER_TEMP/mathlib"
+          git -C "$RUNNER_TEMP/mathlib" checkout 065356127b1dc0016f66b7283ce0ce2c4055aa55
+          cd "$RUNNER_TEMP/mathlib"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+          "$HOME/.elan/bin/lake" exe cache get
+      - name: Exact theorem and axiom audit
+        run: |
+          set -o pipefail
+          cp research/wxz-half/HalfCase.lean "$RUNNER_TEMP/mathlib/HalfCase.lean"
+          cd "$RUNNER_TEMP/mathlib"
+          lake env lean -DwarningAsError=true HalfCase.lean | tee audit.log
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          lines=Path('audit.log').read_text().splitlines()
+          assert len(lines)==3, lines
+          for line in lines:
+              m=re.fullmatch(r"'[^']+' depends on axioms: \[([^\]]*)\]",line)
+              assert m and set(m[1].split(', ')) <= {'propext','Classical.choice','Quot.sound'}, line
+          assert any('WXZHalf.exceptional_half_lower' in line for line in lines)
+          PY

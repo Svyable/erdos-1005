@@ -182,6 +182,129 @@ end Erdos1005
 
 namespace Erdos1005
 
+/-- The exact upper-bound construction for n divisible by four.
+See van Doorn, arXiv:2509.00121, Theorem 1. -/
+theorem four_integer_class {m a b : ℤ}
+    (hm : 1 ≤ m) (hb : b ≤ 4*m)
+    (hl : (2*m-1)*b < 4*m*a)
+    (hr : (4*m-1)*a < 2*m*b) :
+    b=2*a ∨ (b=2*a+1 ∧ m≤a ∧ a≤2*m-1) := by
+  have hu : b ≤ 2*a+1 := by
+    by_contra! h
+    have h1 : 0 ≤ m := by omega
+    have h2 : 0 ≤ b-2*a-2 := by omega
+    nlinarith [mul_nonneg h1 h2]
+  have hlow : 2*a ≤ b := by
+    by_contra! h
+    have hm0 : 0 ≤ 4*m-1 := by omega
+    have h2 : 0 ≤ 2*a-b-1 := by omega
+    have hb' : 4*m ≤ b := by
+      by_contra! hh
+      nlinarith [mul_nonneg hm0 h2]
+    have hh : 0 ≤ 2*a-b-2 := by omega
+    nlinarith [mul_nonneg hm0 hh]
+  rcases (show b=2*a ∨ b=2*a+1 by omega) with h | h
+  · exact Or.inl h
+  · right
+    refine ⟨h,?_,by omega⟩
+    rw [h] at hl
+    nlinarith
+
+noncomputable def fourCandidates (m : ℕ) : Finset ℚ :=
+  insert (1/2) ((Finset.Icc (m : ℤ) (2*(m : ℤ)-1)).image
+    (fun a : ℤ => (a : ℚ)/(2*(a : ℚ)+1)))
+
+theorem fourCandidates_card (m : ℕ) :
+    (fourCandidates m).card ≤ m+1 := by
+  classical
+  unfold fourCandidates
+  apply (Finset.card_insert_le _ _).trans
+  apply Nat.add_le_add_right
+  apply Finset.card_image_le.trans
+  rw [Int.card_Icc]
+  have he : 2*(m : ℤ)-1+1-(m : ℤ) = (m : ℤ) := by omega
+  rw [he]
+  simp
+
+theorem four_mem_candidates {m : ℕ} (hm : 1 ≤ m) {q : ℚ}
+    (ha : 1 ≤ q.num) (hb : (q.den : ℤ) ≤ 4*(m : ℤ))
+    (hl : (2*(m : ℤ)-1)*(q.den : ℤ) < 4*(m : ℤ)*q.num)
+    (hr : (4*(m : ℤ)-1)*q.num < 2*(m : ℤ)*(q.den : ℤ)) :
+    q ∈ fourCandidates m := by
+  classical
+  have hm' : (1:ℤ) ≤ m := by exact_mod_cast hm
+  rcases four_integer_class hm' hb hl hr with h | ⟨h,hmin,hmax⟩
+  · have hq : q = (1:ℚ)/2 := by
+      rw [← Rat.num_div_den q]
+      have hd : (q.den : ℚ) = 2*(q.num : ℚ) := by exact_mod_cast h
+      rw [hd]
+      have hpos : (0:ℚ) < q.num := by exact_mod_cast (show 0 < q.num by omega)
+      field_simp
+    rw [hq, fourCandidates]
+    exact Finset.mem_insert_self _ _
+  · apply Finset.mem_insert_of_mem
+    apply Finset.mem_image.mpr
+    refine ⟨q.num,Finset.mem_Icc.mpr ⟨hmin,hmax⟩,?_⟩
+    have hd : (q.den : ℚ) = 2*(q.num : ℚ)+1 := by exact_mod_cast h
+    rw [← hd, Rat.num_div_den]
+
+theorem between_four_le (m : ℕ) (hm : 1 ≤ m) :
+    betweenCount (4*m) (Lf m) (Rf m) ≤ m+1 := by
+  have hsub : {q : ℚ | IsFarey (4*m) q ∧ Lf m < q ∧ q < Rf m} ⊆ ↑(fourCandidates m) := by
+    rintro q ⟨hF,hL,hR⟩
+    obtain ⟨ha,_,hb,hl,hr⟩ := between_ineqs hm hF hL hR
+    have hb' : (q.den : ℤ) ≤ 4*(m : ℤ) := by exact_mod_cast hb
+    exact four_mem_candidates hm ha hb' hl hr
+  have hc : betweenCount (4*m) (Lf m) (Rf m) ≤ (fourCandidates m).card := by
+    unfold betweenCount
+    rw [← Set.ncard_coe_finset (fourCandidates m)]
+    exact Set.ncard_le_ncard hsub (fourCandidates m).finite_toSet
+  exact hc.trans (fourCandidates_card m)
+
+theorem wxz_four_value (m : ℕ) : wxzValue (4*m) = m+1 := by
+  have hmod : (4*m)%4 = 0 := by omega
+  have hd : (4*m)/4 = m := by omega
+  have hnot : (4*m) ∉ wxzExceptions := by
+    simp [wxzExceptions]
+    omega
+  have hnot' : ¬ (4*m = 15 ∨ 4*m = 27) := by omega
+  simp [wxzValue,wxzUpper,hmod,hd,hnot,hnot']
+
+theorem wxz_upper_four (m : ℕ) (hm : 1 ≤ m) :
+    ∃ x y : ℚ, BadlyOrdered (4*m) x y ∧
+      betweenCount (4*m) x y ≤ wxzValue (4*m) := by
+  refine ⟨Lf m,Rf m,badlyOrdered_construction (4*m) m hm le_rfl,?_⟩
+  rw [wxz_four_value]
+  exact between_four_le m hm
+
+theorem f_four_mul_le (m : ℕ) (hm : 1 ≤ m) : f (4*m) ≤ m+1 := by
+  rw [f_eq_fVal]
+  exact (fVal_le_of_badlyOrdered (badlyOrdered_construction (4*m) m hm le_rfl)).trans
+    (between_four_le m hm)
+
+/-
+BLOCKED (not declarations):
+  wxz_lower :
+    ∀ n ≥ 4, ∀ x y : ℚ, BadlyOrdered n x y →
+      wxzValue n ≤ betweenCount n x y
+  wxz_upper_nonfour :
+    ∀ n ≥ 4, n % 4 ≠ 0 →
+      ∃ x y : ℚ, BadlyOrdered n x y ∧
+        betweenCount n x y ≤ wxzValue n
+-/
+
+end Erdos1005
+
+#print axioms Erdos1005.four_integer_class
+#print axioms Erdos1005.fourCandidates_card
+#print axioms Erdos1005.four_mem_candidates
+#print axioms Erdos1005.between_four_le
+#print axioms Erdos1005.wxz_four_value
+#print axioms Erdos1005.wxz_upper_four
+#print axioms Erdos1005.f_four_mul_le
+
+namespace Erdos1005
+
 /-- Computable enumeration of all reduced rational values, with duplicates
 removed by Finset.image. No noncomputable choice in the checker. -/
 def fareyGrid (n : ℕ) : Finset ℚ :=
