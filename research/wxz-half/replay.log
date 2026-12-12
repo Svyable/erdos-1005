@@ -1,0 +1,5 @@
+'WXZHalf.exceptional_half_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.research.«wxz-half».HalfCase.0.WXZHalf.right_gt_cap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private.research.«wxz-half».HalfCase.0.WXZHalf.ray_props' depends on axioms: [propext, Classical.choice, Quot.sound]
