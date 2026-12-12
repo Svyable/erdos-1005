@@ -41,7 +41,8 @@ theorem gridCheckAt_domain {n value : ℕ} (h : gridCheckAt n value) :
   have hempty : gridValues n = ∅ := by
     interval_cases n <;> decide +kernel
   have hmem := h.1
-  simpa [hempty] using hmem
+  rw [hempty] at hmem
+  exact Finset.not_mem_empty value hmem
 
 /-- Full-domain specification: equality to the canonical minimum must be
 paired with the nonempty-pair domain. In particular, the default infimum
@@ -61,8 +62,9 @@ theorem f_three_zero : f 3 = 0 := by
       betweenCount 3 x y = k} = ∅ := by
     apply Set.eq_empty_iff_forall_notMem.mpr
     intro k hk
-    have hmem := mem_gridValues.mpr hk
-    simpa [grid_values_three_empty] using hmem
+    have hmem : k ∈ gridValues 3 := (mem_gridValues (n := 3) (k := k)).mpr hk
+    rw [grid_values_three_empty] at hmem
+    exact Finset.not_mem_empty k hmem
   simp only [fVal, hempty, Nat.sInf_empty]
 
 /-- Falsifier of the unrestricted equivalence "the minimum equals the
