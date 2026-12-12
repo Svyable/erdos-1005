@@ -167,5 +167,11 @@ theorem exact_of_bounds (n : ℕ) (hn : 4 ≤ n)
 #print axioms f_eq_exec
 #print axioms exact_of_bounds
 #print axioms exact_four_to_nine
+#print axioms f_le_countExec
+#print axioms elementary_seven_count
+#print axioms fifteen_witness_count
+#print axioms twentyseven_witness_count
+#print axioms fifteen_exception_upper
+#print axioms twentyseven_exception_upper
 
 end Erdos1005Exact

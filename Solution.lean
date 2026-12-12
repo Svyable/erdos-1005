@@ -285,6 +285,33 @@ theorem wxz_exact_of_cutoff (K : ℕ) (_hK : 10 ≤ K)
     · exact tail n htail
     · exact (gridCheck_iff_exact hn).mp (finite n (by omega) (by omega))
 
+/-- The all-order elementary lower hypothesis suggested above is false.
+At order 7, x=2/7 admits the badly ordered partner 3/5, but its elementary
+interval (2/7,1/2) has only three fractions, whereas the WXZ value is four. -/
+theorem wxz_elementary_uniform_lower_false :
+    ¬ (∀ n : ℕ, 4 ≤ n → ∀ x : ℚ, (∃ y, BadlyOrdered n x y) →
+      wxzValue n ≤ betweenCount n x (elemR x)) := by
+  intro h
+  have hbad : BadlyOrdered 7 (mkRat 2 7) (mkRat 3 5) := by
+    unfold BadlyOrdered IsFarey
+    decide +kernel
+  have he : elemR (mkRat 2 7) = mkRat 1 2 := by
+    norm_num [elemR, Rat.mkRat_eq_div]
+  have hc : betweenCount 7 (mkRat 2 7) (elemR (mkRat 2 7)) = 3 := by
+    rw [he, ← gridBetween_card]
+    exact Erdos1005Exact.elementary_seven_count
+  have hv : wxzValue 7 = 4 := by decide +kernel
+  have hh := h 7 (by decide) (mkRat 2 7) ⟨mkRat 3 5, hbad⟩
+  rw [hv, hc] at hh
+  omega
+
+theorem wxz_fifteen_exception_upper : f 15 ≤ 5 :=
+  Erdos1005Exact.fifteen_exception_upper
+
+theorem wxz_twentyseven_exception_upper : f 27 ≤ 8 :=
+  Erdos1005Exact.twentyseven_exception_upper
+
+
 end Erdos1005
 
 #print axioms Erdos1005.mem_fareyGrid
@@ -294,3 +321,7 @@ end Erdos1005
 #print axioms Erdos1005.gridCheck_iff_exact
 #print axioms Erdos1005.wxz_exact_four_to_nine
 #print axioms Erdos1005.wxz_exact_of_cutoff
+
+#print axioms Erdos1005.wxz_elementary_uniform_lower_false
+#print axioms Erdos1005.wxz_fifteen_exception_upper
+#print axioms Erdos1005.wxz_twentyseven_exception_upper

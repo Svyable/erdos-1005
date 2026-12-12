@@ -58,7 +58,16 @@ jobs:
                    'Erdos1005Exact.mem_badCounts',
                    'Erdos1005Exact.f_eq_exec',
                    'Erdos1005Exact.exact_of_bounds',
-                   'Erdos1005Exact.exact_four_to_nine']
+                   'Erdos1005Exact.exact_four_to_nine',
+                   'Erdos1005Exact.f_le_countExec',
+                   'Erdos1005Exact.elementary_seven_count',
+                   'Erdos1005Exact.fifteen_witness_count',
+                   'Erdos1005Exact.twentyseven_witness_count',
+                   'Erdos1005Exact.fifteen_exception_upper',
+                   'Erdos1005Exact.twentyseven_exception_upper',
+                   'Erdos1005.wxz_elementary_uniform_lower_false',
+                   'Erdos1005.wxz_fifteen_exception_upper',
+                   'Erdos1005.wxz_twentyseven_exception_upper']
           for name in names:
               m = re.search(re.escape("'" + name + "'") +
                             r" depends on axioms: \[([^\]]*)\]", s)

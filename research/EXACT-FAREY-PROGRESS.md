@@ -26,3 +26,9 @@ Even after the finite kernel proof passes, the all-order WXZ formula still needs
 Reproduce with `lake build`, `lake env lean -DwarningAsError=true research/ExactFarey.lean`, and `lake env lean -DwarningAsError=true Solution.lean`.
 
 No registry, upstream, or merge action is included.
+
+## Additional concrete controls
+
+Candidate theorem `wxz_elementary_uniform_lower_false` isolates a false sufficient hypothesis: at n=7, x=2/7 with actual badly ordered partner y=3/5 has only three fractions in the elementary interval (2/7,1/2), while the formula requires four. Therefore the all-order proof cannot use that stronger elementary lower bound unchanged.
+
+Candidate upper witnesses at n=15 and n=27 use (2/15,3/14) and (8/27,9/26), with strict counts five and eight. These establish only upper bounds until lower bounds are supplied. Their computations are kernel reduction, not native_decide. Exact-head CI is required before certification.
