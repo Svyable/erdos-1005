@@ -1,0 +1,30 @@
+name: Exact Farey finite kernel audit
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          build: false
+          test: false
+          lint: false
+          use-github-cache: false
+      - run: |
+          set -o pipefail
+          git rev-parse HEAD
+          lake exe cache get
+          lake env lean research/ExactFarey.lean | tee audit.log
+          python3 research/check_exact_farey.py 120
+          python3 - <<'PY'
+          import re
+          t=open('audit.log').read()
+          for n in ['mem_fareyFinset','countExec_eq','mem_badCounts','f_eq_exec','exact_of_bounds','exact_four_to_nine']:
+              m=re.search(r"'Erdos1005Exact\."+n+r"' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",t)
+              assert m,n
+              assert set(x.strip() for x in (m.group(1) or '').split(',') if x.strip()) <= {'propext','Classical.choice','Quot.sound'},n
+          PY
