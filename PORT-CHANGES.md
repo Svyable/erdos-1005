@@ -27,3 +27,14 @@ code.
   replaced by `simp [Tset]` (goal is `1/2 ∈ Tset m`, and `1/2` is an
   explicit member of `Tset`; rc2 `norm_num` normalizes the goal so
   the rewrite pattern no longer occurs).
+
+## Toolchain pin (2026-12-12)
+First tried against Lean/Mathlib v4.35.0-rc2: CI failed —
+`grind +suggestions` references a private Mathlib constant that no
+longer exists in rc2, plain `grind` does not close those goals, and
+one `between_mem_Tset` rewrite pattern no longer occurs after rc2
+`norm_num`. Rather than rewriting another author's proof blocks
+blind, the package is pinned to the source toolchain
+Lean/Mathlib v4.28.0; module headers reverted to plain `import`,
+original tactic text restored. Bridge/corollary in Solution.lean
+checked by the same CI at v4.28.0.

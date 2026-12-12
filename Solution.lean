@@ -20,11 +20,7 @@
   no novel resolution claimed. No Palomar entry for 1005 existed in the
   full registry scan of 2026-12-11 (2,577 entries).
 -/
-module
-
-public import Solution.Port
-
-@[expose] public section
+import Solution.Port
 
 open Filter
 open scoped Topology

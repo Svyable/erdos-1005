@@ -10,11 +10,7 @@
   definition meaning was changed. Classical formalization/port, not
   new mathematics.
 -/
-module
-
-public import Mathlib
-
-@[expose] public section
+import Mathlib
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.defeqAttrib.useBackward true

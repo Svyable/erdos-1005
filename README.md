@@ -9,7 +9,8 @@ of order `n`, of the number of Farey fractions strictly between them
 (definitions and statements verbatim from google-deepmind/
 formal-conjectures `FormalConjectures/ErdosProblems/1005.lean`, main
 `9c07ad10`, fetched 2026-12-11). This package proves, in Lean 4 /
-Mathlib `v4.35.0-rc2`:
+Mathlib `v4.28.0` (pinned to the source formalization's toolchain;
+the port does not elaborate under v4.35.0-rc2 — see PORT-CHANGES.md):
 
 | Theorem | Statement | Source |
 |---|---|---|
