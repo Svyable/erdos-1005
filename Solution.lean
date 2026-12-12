@@ -77,3 +77,104 @@ end Erdos1005
 
 #print axioms Erdos1005.erdos_1005.variants.constant
 #print axioms Erdos1005.erdos_1005
+
+
+namespace Erdos1005
+
+/-- Wang–Xie–Zhao, arXiv:2608.15681, Theorem 1.3. -/
+def wxzUpper (n : ℕ) : ℕ :=
+  n/4 + if n%4 = 0 then 1 else if n%4 = 3 then 4 else 2
+
+def wxzExceptions : Finset ℕ :=
+  {7,9,11,15,19,23,25,27,31,35,39,49,51,63,91}
+
+def wxzValue (n : ℕ) : ℕ :=
+  wxzUpper n -
+    (if n = 15 ∨ n = 27 then 2 else if n ∈ wxzExceptions then 1 else 0)
+
+theorem wxz_exception_bound {n : ℕ} (hn : 92 ≤ n) :
+    wxzValue n = wxzUpper n := by
+  have h1 : ¬ (n = 15 ∨ n = 27) := by omega
+  have h2 : n ∉ wxzExceptions := by
+    simp [wxzExceptions]
+    omega
+  simp [wxzValue, h1, h2]
+
+theorem f_attained {n : ℕ} (hn : 4 ≤ n) :
+    ∃ x y : ℚ, BadlyOrdered n x y ∧ betweenCount n x y = f n := by
+  rw [f_eq_fVal]
+  let m := n/4
+  have hm : 1 ≤ m := by dsimp [m]; omega
+  have hn' : 4*m ≤ n := by dsimp [m]; omega
+  have hbad := badlyOrdered_construction n m hm hn'
+  let S := {k : ℕ | ∃ x y : ℚ, BadlyOrdered n x y ∧ betweenCount n x y = k}
+  have hne : S.Nonempty := ⟨betweenCount n (Lf m) (Rf m), Lf m, Rf m, hbad, rfl⟩
+  exact Nat.sInf_mem hne
+
+theorem f_le_explicit {n : ℕ} (hn : 4 ≤ n) : f n ≤ n/4+6 := by
+  rw [f_eq_fVal]
+  let m := n/4
+  have hm : 1 ≤ m := by dsimp [m]; omega
+  have hn1 : 4*m ≤ n := by dsimp [m]; omega
+  have hn2 : n ≤ 4*m+3 := by dsimp [m]; omega
+  have hsub : {q : ℚ | IsFarey n q ∧ Lf m < q ∧ q < Rf m} ⊆ ↑(Tset m) := by
+    rintro q ⟨hF,hL,hR⟩
+    exact between_mem_Tset hm hn2 hF hL hR
+  have hc : betweenCount n (Lf m) (Rf m) ≤ (Tset m).card := by
+    unfold betweenCount
+    rw [← Set.ncard_coe_finset (Tset m)]
+    exact Set.ncard_le_ncard hsub (Tset m).finite_toSet
+  exact (fVal_le_of_badlyOrdered (badlyOrdered_construction n m hm hn1)).trans
+    (hc.trans (Tset_card_le m))
+
+theorem wxz_exact_iff {n : ℕ} (hn : 4 ≤ n) :
+    f n = wxzValue n ↔
+      (∀ x y : ℚ, BadlyOrdered n x y → wxzValue n ≤ betweenCount n x y) ∧
+      (∃ x y : ℚ, BadlyOrdered n x y ∧ betweenCount n x y ≤ wxzValue n) := by
+  constructor
+  · intro h
+    constructor
+    · intro x y hxy
+      rw [← h, f_eq_fVal]
+      exact fVal_le_of_badlyOrdered hxy
+    · obtain ⟨x,y,hxy,he⟩ := f_attained hn
+      exact ⟨x,y,hxy,by rw [he,h]⟩
+  · rintro ⟨hl, x,y,hxy,hu⟩
+    apply le_antisymm
+    · rw [f_eq_fVal]
+      exact (fVal_le_of_badlyOrdered hxy).trans hu
+    · obtain ⟨a,b,hab,he⟩ := f_attained hn
+      rw [← he]
+      exact hl a b hab
+
+theorem wxz_of_elementary_and_witness {n : ℕ} (hn : 4 ≤ n)
+    (lower : ∀ x : ℚ, (∃ y, BadlyOrdered n x y) →
+      wxzValue n ≤ betweenCount n x (elemR x))
+    (upper : ∃ x y : ℚ, BadlyOrdered n x y ∧
+      betweenCount n x y ≤ wxzValue n) :
+    f n = wxzValue n := by
+  apply (wxz_exact_iff hn).mpr
+  refine ⟨?_,upper⟩
+  intro x y h
+  exact (lower x ⟨y,h⟩).trans (betweenCount_ge_elementary h)
+
+/-
+BLOCKED: exact all-order estimate, not the existing asymptotic bound.
+Missing necessary and sufficient lemmas for the all-n theorem:
+  wxz_lower :
+    ∀ n ≥ 4, ∀ x y : ℚ, BadlyOrdered n x y →
+      wxzValue n ≤ betweenCount n x y
+  wxz_upper :
+    ∀ n ≥ 4, ∃ x y : ℚ, BadlyOrdered n x y ∧
+      betweenCount n x y ≤ wxzValue n
+For the lower route through elemR, the stronger elementary bound
+is sufficient but has not been established at every n.
+-/
+
+end Erdos1005
+
+#print axioms Erdos1005.wxz_exception_bound
+#print axioms Erdos1005.f_attained
+#print axioms Erdos1005.f_le_explicit
+#print axioms Erdos1005.wxz_exact_iff
+#print axioms Erdos1005.wxz_of_elementary_and_witness
