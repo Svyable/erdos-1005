@@ -1,10 +1,12 @@
 /-
-  Exact upper witnesses for the two middle residue classes in Erdős 1005.
+  Exact middle intervals and lower witnesses in Erdős 1005.
 
   Mathematical source: Wouter van Doorn, arXiv:2509.00121v1, Theorem 1.
   This is a new formalization of known mathematics, not a new resolution.
   It completes the upper-bound construction for orders 4*m+1 and 4*m+2.
-  The corrected exceptional values and uniform lower bound remain separate.
+  The exact interval count transports to arbitrary badly ordered pairs on the
+  even-numerator half-crossing ray (WXZ arXiv:2608.15681, Theorem 4.1).
+  The remaining lower-bound families and corrected exceptions remain separate.
   The imported Solution/Port.lean retains its existing provenance/license flag.
 -/
 import Solution
@@ -154,8 +156,8 @@ theorem middle_mem_candidates {m : ℕ} (hm : 1 ≤ m) {q : ℚ}
     have hmq : (1 : ℚ) ≤ m := by exact_mod_cast hm
     have hd1 : 2*((m : ℚ)+1)-1 ≠ 0 := by linarith
     have hd2 : 4*(m : ℚ)+2 ≠ 0 := by linarith
-    field_simp
-    <;> ring
+    apply (div_eq_div_iff hd1 hd2).mpr
+    ring
 
 theorem between_middle_le {n m : ℕ} (hm : 1 ≤ m) (hn : n ≤ 4*m+2) :
     betweenCount n (middleLeft m) (middleRight m) ≤ m+2 := by
@@ -208,7 +210,9 @@ theorem wxz_two_value (m : ℕ) : wxzValue (4*m+2) = m+2 := by
     simp [wxzExceptions]
     omega
   have hnot' : ¬(4*m+2=15 ∨ 4*m+2=27) := by omega
-  simp [wxzValue,wxzUpper,hmod,hd,hnot,hnot']
+  unfold wxzValue
+  rw [if_neg hnot', if_neg hnot]
+  simp [wxzUpper,hmod,hd]
 
 /-- An exact upper witness for the prescribed WXZ value at every order 4*m+2. -/
 theorem wxz_upper_two (m : ℕ) (hm : 1 ≤ m) :
@@ -228,7 +232,9 @@ theorem wxz_upper_one {m : ℕ} (hm : 1 ≤ m)
   have hd : (4*m+1)/4 = m := by omega
   have hnot' : ¬(4*m+1=15 ∨ 4*m+1=27) := by omega
   have hv : wxzValue (4*m+1) = m+2 := by
-    simp [wxzValue,wxzUpper,hmod,hd,hnot,hnot']
+    unfold wxzValue
+    rw [if_neg hnot', if_neg hnot]
+    simp [wxzUpper,hmod,hd]
   refine ⟨middleLeft m,middleRight m,badlyOrdered_middle hm le_rfl,?_⟩
   rw [hv]
   exact between_middle_le hm (by omega)
@@ -240,6 +246,171 @@ theorem middle_third_residue_falsifier :
     4*1*3 < (2*1+1)*7 ∧
     ¬(7 = 2*3 ∨ (7 = 2*3-1 ∧ 1+1 ≤ 3 ∧ 3 ≤ 2*1+1) ∨
       (3 = 2*1+2 ∧ 7 = 4*1+2)) := by norm_num
+
+
+/-- The ray has exactly m+1 distinct members, and none is one half. -/
+theorem middleCandidates_card_eq (m : ℕ) :
+    (middleCandidates m).card = m+2 := by
+  classical
+  have hi : Set.InjOn (fun a : ℤ => (a : ℚ)/(2*(a : ℚ)-1))
+      (Finset.Icc ((m : ℤ)+1) (2*(m : ℤ)+1) : Set ℤ) := by
+    intro a _ha b _hb hab
+    have hda : (2*(a : ℚ)-1) ≠ 0 := by
+      exact_mod_cast (show (2*a-1 : ℤ) ≠ 0 by omega)
+    have hdb : (2*(b : ℚ)-1) ≠ 0 := by
+      exact_mod_cast (show (2*b-1 : ℤ) ≠ 0 by omega)
+    have hh := (div_eq_div_iff hda hdb).mp hab
+    have he : (a : ℚ) = b := by nlinarith
+    exact_mod_cast he
+  have hhalf : (1/2 : ℚ) ∉
+      (Finset.Icc ((m : ℤ)+1) (2*(m : ℤ)+1)).image
+        (fun a : ℤ => (a : ℚ)/(2*(a : ℚ)-1)) := by
+    intro h
+    obtain ⟨a,_ha,he⟩ := Finset.mem_image.mp h
+    have hda : (2*(a : ℚ)-1) ≠ 0 := by
+      exact_mod_cast (show (2*a-1 : ℤ) ≠ 0 by omega)
+    have hh := (div_eq_div_iff hda (by norm_num : (2 : ℚ) ≠ 0)).mp he
+    linarith
+  unfold middleCandidates
+  rw [Finset.card_insert_of_notMem hhalf, Finset.card_image_of_injOn hi, Int.card_Icc]
+  have he : 2*(m : ℤ)+1+1-((m : ℤ)+1) = (m : ℤ)+1 := by omega
+  rw [he]
+  norm_num
+
+/-- Every counted ray member is in the actual strict Farey interval. -/
+theorem middleCandidates_mem_interval {n m : ℕ} (hm : 1 ≤ m) (hn : 4*m+1 ≤ n)
+    {q : ℚ} (hq : q ∈ middleCandidates m) :
+    IsFarey n q ∧ middleLeft m < q ∧ q < middleRight m := by
+  classical
+  have hmq : (1 : ℚ) ≤ m := by exact_mod_cast hm
+  have hpL : (0 : ℚ) < 4*(m : ℚ)+1 := by linarith
+  have hpR : (0 : ℚ) < 4*(m : ℚ) := by linarith
+  unfold middleCandidates at hq
+  rcases Finset.mem_insert.mp hq with rfl | hq
+  · refine ⟨?_, ?_, ?_⟩
+    · norm_num [IsFarey]
+      omega
+    · unfold middleLeft
+      apply (div_lt_div_iff₀ hpL (by norm_num : (0 : ℚ) < 2)).mpr
+      nlinarith
+    · unfold middleRight
+      apply (div_lt_div_iff₀ (by norm_num : (0 : ℚ) < 2) hpR).mpr
+      nlinarith
+  · obtain ⟨a,ha,rfl⟩ := Finset.mem_image.mp hq
+    obtain ⟨hmin,hmax⟩ := Finset.mem_Icc.mp ha
+    have ha1 : (1 : ℤ) ≤ a := by omega
+    have haq : (1 : ℚ) ≤ a := by exact_mod_cast ha1
+    have hminq : (m : ℚ)+1 ≤ a := by exact_mod_cast hmin
+    have hp : (0 : ℚ) < 2*(a : ℚ)-1 := by linarith
+    have hc : Nat.Coprime a.natAbs (2*a-1).natAbs :=
+      middle_coprime (a := a) (b := 2*a-1) (u := 2) (v := -1) (by ring)
+    have hd := Rat.den_div_eq_of_coprime
+      (show (0 : ℤ) < 2*a-1 by omega) hc
+    norm_num only [Int.cast_sub, Int.cast_mul, Int.cast_ofNat, Int.cast_one] at hd
+    refine ⟨⟨div_nonneg (by linarith) hp.le,
+      (div_le_one hp).mpr (by linarith), ?_⟩, ?_, ?_⟩
+    · have hz : (((a : ℚ)/(2*(a : ℚ)-1)).den : ℤ) ≤ n := by
+        rw [hd]
+        omega
+      exact_mod_cast hz
+    · unfold middleLeft
+      apply (div_lt_div_iff₀ hpL hp).mpr
+      nlinarith
+    · unfold middleRight
+      apply (div_lt_div_iff₀ hp hpR).mpr
+      nlinarith
+
+theorem between_middle_ge {n m : ℕ} (hm : 1 ≤ m) (hn : 4*m+1 ≤ n) :
+    m+2 ≤ betweenCount n (middleLeft m) (middleRight m) := by
+  rw [← middleCandidates_card_eq m]
+  unfold betweenCount
+  rw [← Set.ncard_coe_finset (middleCandidates m)]
+  apply Set.ncard_le_ncard _ (fareyBetween_finite n (middleLeft m) (middleRight m))
+  intro q hq
+  exact middleCandidates_mem_interval hm hn hq
+
+/-- An exact interval count, not just an upper bound on the global minimum. -/
+theorem between_middle_exact {n m : ℕ} (hm : 1 ≤ m)
+    (hlo : 4*m+1 ≤ n) (hhi : n ≤ 4*m+2) :
+    betweenCount n (middleLeft m) (middleRight m) = m+2 :=
+  le_antisymm (between_middle_le hm hhi) (between_middle_ge hm hlo)
+
+/-- Increasing the parameter shrinks the interval at both endpoints. -/
+theorem middle_nested {t m : ℕ} (ht : 1 ≤ t) (htm : t ≤ m) :
+    middleLeft t ≤ middleLeft m ∧ middleRight m ≤ middleRight t := by
+  have htq : (1 : ℚ) ≤ t := by exact_mod_cast ht
+  have htmq : (t : ℚ) ≤ m := by exact_mod_cast htm
+  have hpt : (0 : ℚ) < 4*(t : ℚ) := by linarith
+  have hpm : (0 : ℚ) < 4*(m : ℚ) := by linarith
+  constructor
+  · unfold middleLeft
+    apply (div_le_div_iff₀ (by linarith) (by linarith)).mpr
+    nlinarith
+  · unfold middleRight
+    apply (div_le_div_iff₀ hpm hpt).mpr
+    nlinarith
+
+theorem elemR_middle {t : ℕ} (ht : 1 ≤ t) :
+    elemR (middleLeft t) = middleRight t := by
+  obtain ⟨hn,hd,_hnR,_hdR⟩ := middle_num_den t ht
+  unfold elemR
+  rw [hn,hd]
+  norm_num [middleRight]
+
+/-- Any badly ordered pair whose left endpoint lies on the even-numerator
+half-crossing ray contains the exact middle interval at the larger parameter. -/
+theorem badlyOrdered_middle_lower {n m t : ℕ} (ht : 1 ≤ t) (htm : t ≤ m)
+    (hn : 4*m+1 ≤ n) {y : ℚ} (hbad : BadlyOrdered n (middleLeft t) y) :
+    m+2 ≤ betweenCount n (middleLeft t) y := by
+  have hm : 1 ≤ m := ht.trans htm
+  obtain ⟨hL,hR⟩ := middle_nested ht htm
+  have hcount : betweenCount n (middleLeft m) (middleRight m) ≤
+      betweenCount n (middleLeft t) (middleRight t) := by
+    unfold betweenCount
+    apply Set.ncard_le_ncard _ (fareyBetween_finite n (middleLeft t) (middleRight t))
+    intro q hq
+    exact ⟨hq.1, hL.trans_lt hq.2.1, hq.2.2.trans_le hR⟩
+  have hlast : betweenCount n (middleLeft t) (middleRight t) ≤
+      betweenCount n (middleLeft t) y := by
+    simpa only [elemR_middle ht] using betweenCount_ge_elementary hbad
+  exact (between_middle_ge hm hn).trans (hcount.trans hlast)
+
+/-- Canonical reduced-coordinate transport for the second table of WXZ 4.1
+in residue classes one and two. This applies to actual badly ordered pairs. -/
+theorem even_half_crossing_lower_middle {n m : ℕ}
+    (hlo : 4*m+1 ≤ n) (hhi : n ≤ 4*m+2)
+    {x y : ℚ} (hbad : BadlyOrdered n x y)
+    (heven : Even x.num) (hden : (x.den : ℤ) = 2*x.num+1) :
+    m+2 ≤ betweenCount n x y := by
+  have hxden : 2 ≤ x.den := by
+    have hdy := y.pos
+    have hlt := hbad.2.2.2.2
+    omega
+  obtain ⟨t,ht⟩ := heven
+  have htpos : (1 : ℤ) ≤ t := by omega
+  let k : ℕ := t.toNat
+  have hkcast : (k : ℤ) = t := by
+    dsimp [k]
+    exact Int.toNat_of_nonneg (by omega)
+  have hk : 1 ≤ k := by omega
+  have hdn : 4*k+1 ≤ n := by
+    have hxb := hbad.1.2.2
+    omega
+  have hkm : k ≤ m := by omega
+  have hx : x = middleLeft k := by
+    rw [← Rat.num_div_den x]
+    have hnq : (x.num : ℚ) = 2*(k : ℚ) := by exact_mod_cast (show x.num=2*(k : ℤ) by omega)
+    have hdq : (x.den : ℚ) = 4*(k : ℚ)+1 := by
+      exact_mod_cast (show (x.den : ℤ)=4*(k : ℤ)+1 by omega)
+    rw [hnq,hdq]
+    rfl
+  have hb : BadlyOrdered n (middleLeft k) y := by simpa only [hx] using hbad
+  have hh := badlyOrdered_middle_lower hk hkm hlo hb
+  simpa only [hx] using hh
+
+/-- The interval nesting direction is essential. -/
+theorem middle_nesting_falsifier : ¬middleLeft 2 ≤ middleLeft 1 := by
+  norm_num [middleLeft]
 
 end Erdos1005
 
@@ -255,3 +426,13 @@ end Erdos1005
 #print axioms Erdos1005.wxz_upper_two
 #print axioms Erdos1005.wxz_upper_one
 #print axioms Erdos1005.middle_third_residue_falsifier
+
+#print axioms Erdos1005.middleCandidates_card_eq
+#print axioms Erdos1005.middleCandidates_mem_interval
+#print axioms Erdos1005.between_middle_ge
+#print axioms Erdos1005.between_middle_exact
+#print axioms Erdos1005.middle_nested
+#print axioms Erdos1005.elemR_middle
+#print axioms Erdos1005.badlyOrdered_middle_lower
+#print axioms Erdos1005.even_half_crossing_lower_middle
+#print axioms Erdos1005.middle_nesting_falsifier
