@@ -42,3 +42,6 @@ Correction: the plby file header records Lean/Mathlib v4.33.0 (the
 v4.28.0 in the header is the original Woett source); at v4.28.0 CI
 fails on unknown `backward.*` options. Final pin: v4.33.0, module
 headers restored.
+- `maxHeartbeats` raised 1000000 -> 8000000 on `right_count_main` /
+  `right_count_upper`: `grind +suggestions` times out / fails at the
+  original limit under CI at v4.33.0.

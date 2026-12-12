@@ -1879,7 +1879,11 @@ lemma between_mem_Tset {n m : ℕ} (hm : 1 ≤ m) (hn : n ≤ 4 * m + 3) {q : �
               by
                 ring;
       · grind +qlia;
-    · simp [Tset];
+    · ring_nf at *; norm_num [show a ≠ 0 by linarith] at *;
+      rw [mul_inv_cancel₀
+          (by
+            norm_cast; linarith)];
+      norm_num [Tset];
     · exact
         Finset.mem_union_left _ <|
           Finset.mem_image.mpr
@@ -3778,7 +3782,7 @@ The mirror of `left_count_main` via the reflection `q ↦ 1-q`: for
 `0 ≤ z < w ≤ 1`, the count over `(z, w)` is at least
 `((n+1)/z.den) * S((n+1)*z.den*(w-z)) - errTerm (1-w) (1-z) n`.
 -/
-set_option maxHeartbeats 1000000 in
+set_option maxHeartbeats 8000000 in
 -- The reflected lower bound normalizes the numerator and denominator identities under reflection.
 theorem right_count_main (z w : ℚ) (hz0 : 0 ≤ z) (hzw : z < w) (hw1 : w ≤ 1) (n : ℕ) :
     ((n : ℝ) + 1) / z.den * Sfun (((n : ℝ) + 1) * z.den * ((w : ℝ) - z)) -
@@ -3798,7 +3802,7 @@ theorem right_count_main (z w : ℚ) (hz0 : 0 ≤ z) (hzw : z < w) (hw1 : w ≤ 
 The mirror of `left_count_upper` via `q ↦ 1-q`: for `0 <= z < w <= 1`,
 `betweenCount n z w <= ((n+1)/z.den)*S((n+1)*z.den*(w-z)) + errTerm (1-w) (1-z) n`.
 -/
-set_option maxHeartbeats 1000000 in
+set_option maxHeartbeats 8000000 in
 -- The reflected upper bound normalizes the numerator and denominator identities under reflection.
 theorem right_count_upper (z w : ℚ) (hzw : z < w) (n : ℕ) :
     (betweenCount n z w : ℝ) ≤
