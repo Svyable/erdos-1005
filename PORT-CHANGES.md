@@ -1,0 +1,21 @@
+# Build changes made in the port
+
+`Solution/Port.lean` is a copy of `ErdosProblems/Erdos1005/Proof.lean`
+from plby/lean-proofs at commit
+`8822f7ddef30fadbd92e1c6ab4ed897af356af5e` (fetched 2026-12-11;
+formalization by Ricky Cipollini and Wouter van Doorn with Aristotle;
+original Lean v4.28.0), with an attribution header added. To build
+against Lean/Mathlib `v4.35.0-rc2`:
+
+- `import Mathlib` became the module header
+  `module` / `public import Mathlib` / `@[expose] public section`.
+- The trailing `#print axioms source_limit` was removed (the axiom
+  audit for the registered theorems lives at the end of
+  `Solution.lean` and runs in CI).
+- Any further line changes forced by the newer Mathlib are listed
+  below as they are made; none may change a statement or a
+  definition's meaning.
+
+The source repository has no top-level license file (checked
+2026-12-11); the original authors retain all rights in the ported
+code.
