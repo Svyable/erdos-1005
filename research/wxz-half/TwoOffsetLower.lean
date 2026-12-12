@@ -65,7 +65,7 @@ theorem interval_nested (m t : ℕ) (ht : 1 ≤ t) (htm : t ≤ m) :
   have htmq : (t : ℚ) ≤ m := by exact_mod_cast htm
   constructor
   · unfold left
-    apply (div_le_div_iff₀ (by positivity) (by positivity)).mpr
+    apply (div_le_div_iff₀ (by linarith) (by linarith)).mpr
     nlinarith
   · unfold right
     apply (div_le_div_iff₀ (by linarith) (by linarith)).mpr
@@ -212,6 +212,52 @@ theorem two_offset_lower (m t r : ℕ) (hm : 1 ≤ m) (ht : 1 ≤ t)
   obtain ⟨hL,hR⟩ := interval_nested m t ht htm
   exact ⟨hq.1,hq.2.1,hq.2.2.1,hL.trans_lt hq.2.2.2.1,hq.2.2.2.2.trans_le hR⟩
 
+
+/-- Express the table directly at each order n, with the actual denominator bound 4t <= n. -/
+theorem two_offset_lower_for_n (n t : ℕ) (hn : 4 ≤ n) (ht : 1 ≤ t)
+    (htn : 4*t ≤ n) :
+    n/4 + (if n%4 = 0 then 1 else if n%4 = 3 then 4 else 2) ≤
+      (fareyInterval n (left t) (right t)).ncard := by
+  have he : 4*(n/4)+n%4 = n := by omega
+  have h := two_offset_lower (n/4) t (n%4) (by omega) ht (by omega) (by omega)
+  simpa only [he] using h
+
+/-- Reduced fractions with b = 2a+2 have exactly the parameters used by the table. -/
+theorem reduced_two_offset_parameters (n a b : ℕ) (ha : 1 ≤ a)
+    (hb : b = 2*a+2) (hc : Nat.Coprime a b) (hbn : b ≤ n) :
+    ∃ t : ℕ, 1 ≤ t ∧ 4*t ≤ n ∧ a = 2*t-1 ∧ b = 4*t := by
+  have hodd : a%2 = 1 := by
+    by_contra h
+    have he : a%2 = 0 := by omega
+    have hda : 2 ∣ a := Nat.dvd_of_mod_eq_zero he
+    have hdb : 2 ∣ b := ⟨a+1, by omega⟩
+    have hd := Nat.dvd_gcd hda hdb
+    rw [hc] at hd
+    omega
+  refine ⟨(a+1)/2,?_,?_,?_,?_⟩ <;> omega
+
+/-- The b-2a=2 branch of WXZ Theorem 4.1, stated using the actual reduced pair. -/
+theorem canonical_two_offset_lower (n a b : ℕ) (hn : 4 ≤ n) (ha : 1 ≤ a)
+    (hb : b = 2*a+2) (hc : Nat.Coprime a b) (hbn : b ≤ n) :
+    n/4 + (if n%4 = 0 then 1 else if n%4 = 3 then 4 else 2) ≤
+      (fareyInterval n ((a : ℚ)/(b : ℚ))
+        (((a : ℚ)+1)/((b : ℚ)-1))).ncard := by
+  obtain ⟨t,ht,htn,hat,hbt⟩ := reduced_two_offset_parameters n a b ha hb hc hbn
+  have haq : (a : ℚ) = 2*(t : ℚ)-1 := by
+    exact_mod_cast (show (a : ℤ) = 2*(t : ℤ)-1 by omega)
+  have hbq : (b : ℚ) = 4*(t : ℚ) := by exact_mod_cast hbt
+  simpa [left,right,haq,hbq] using two_offset_lower_for_n n t hn ht htn
+
+theorem strict_endpoint_control (n : ℕ) (lo hi : ℚ) :
+    lo ∉ fareyInterval n lo hi ∧ hi ∉ fareyInterval n lo hi := by
+  simp [fareyInterval]
+
+theorem nesting_hypothesis_falsifier : ¬ (left 2 ≤ left 1) := by
+  norm_num [left]
+
+theorem lower_ray_cutoff_falsifier : ray 0 ∉ fareyInterval 4 (left 1) (right 1) := by
+  norm_num [ray,left,right,fareyInterval]
+
 end WXZTwoOffset
 
 #print axioms WXZTwoOffset.interval_nested
@@ -219,3 +265,10 @@ end WXZTwoOffset
 #print axioms WXZTwoOffset.ray_half_lower
 #print axioms WXZTwoOffset.three_residue_lower
 #print axioms WXZTwoOffset.two_offset_lower
+
+#print axioms WXZTwoOffset.two_offset_lower_for_n
+#print axioms WXZTwoOffset.reduced_two_offset_parameters
+#print axioms WXZTwoOffset.canonical_two_offset_lower
+#print axioms WXZTwoOffset.strict_endpoint_control
+#print axioms WXZTwoOffset.nesting_hypothesis_falsifier
+#print axioms WXZTwoOffset.lower_ray_cutoff_falsifier
