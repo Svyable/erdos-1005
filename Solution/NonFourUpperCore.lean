@@ -266,9 +266,9 @@ theorem endpoints_bad {m n : ℕ} (hm : 1 ≤ m) (hn : 4*m+1 ≤ n) :
   have hRp : (0 : ℚ) < 4*m := by linarith
   refine ⟨⟨?_, ?_, by omega⟩, ⟨?_, ?_, by omega⟩, ?_, by omega, by omega⟩
   · exact div_nonneg (by positivity) hLp.le
-  · exact (div_le_one hLp).mpr (by linarith)
+  · exact (div_le_iff₀ hLp).mpr (by linarith)
   · exact div_nonneg (by positivity) hRp.le
-  · exact (div_le_one hRp).mpr (by linarith)
+  · exact (div_le_iff₀ hRp).mpr (by linarith)
   · exact (div_lt_div_iff₀ hLp hRp).mpr (by nlinarith)
 
 def sevenCandidates : Finset ℚ := {1/5, 1/4, 2/7, 1/3}
@@ -306,13 +306,15 @@ theorem seven_endpoints_bad :
   have hnL : (1/6 : ℚ).num = 1 :=
     Rat.num_div_eq_of_coprime (a := (1 : ℤ)) (b := (6 : ℤ)) (by decide) (by decide)
   have hdL : (1/6 : ℚ).den = 6 := by
-    have h := Rat.den_div_eq_of_coprime (a := (1 : ℤ)) (b := (6 : ℤ)) (by decide) (by decide)
-    exact_mod_cast h
+    have h : ((((1/6 : ℚ).den) : ℕ) : ℤ) = 6 :=
+      Rat.den_div_eq_of_coprime (a := (1 : ℤ)) (b := (6 : ℤ)) (by decide) (by decide)
+    exact Int.natCast_inj.mp h
   have hnR : (2/5 : ℚ).num = 2 :=
     Rat.num_div_eq_of_coprime (a := (2 : ℤ)) (b := (5 : ℤ)) (by decide) (by decide)
   have hdR : (2/5 : ℚ).den = 5 := by
-    have h := Rat.den_div_eq_of_coprime (a := (2 : ℤ)) (b := (5 : ℤ)) (by decide) (by decide)
-    exact_mod_cast h
+    have h : ((((2/5 : ℚ).den) : ℕ) : ℤ) = 5 :=
+      Rat.den_div_eq_of_coprime (a := (2 : ℤ)) (b := (5 : ℤ)) (by decide) (by decide)
+    exact Int.natCast_inj.mp h
   norm_num [hnL, hdL, hnR, hdR]
 
 /-- The m>=2 premise in the generic 4m+3 classification cannot be dropped. -/
@@ -320,8 +322,9 @@ theorem order_seven_falsifier :
     left 1 < (5/7 : ℚ) ∧ (5/7 : ℚ) < right 1 ∧
     (5/7 : ℚ).den ≤ 7 ∧ (5/7 : ℚ) ∉ threeCandidates 1 := by
   have hd : (5/7 : ℚ).den = 7 := by
-    have h := Rat.den_div_eq_of_coprime (a := (5 : ℤ)) (b := (7 : ℤ)) (by decide) (by decide)
-    exact_mod_cast h
+    have h : ((((5/7 : ℚ).den) : ℕ) : ℤ) = 7 :=
+      Rat.den_div_eq_of_coprime (a := (5 : ℤ)) (b := (7 : ℤ)) (by decide) (by decide)
+    exact Int.natCast_inj.mp h
   refine ⟨by norm_num [left], by norm_num [right], by omega, ?_⟩
   norm_num [threeCandidates, ray]
   intro j hj
