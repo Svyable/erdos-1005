@@ -420,9 +420,9 @@ theorem wxz_exact_four_to_nine {n : ℕ} (h₁ : 4 ≤ n) (h₂ : n ≤ 9) :
   apply (gridCheck_iff_exact h₁).mp
   interval_cases n <;> decide +kernel
 
-/-- Extends the finite base cases through the next exceptional order. -/
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 20000000 in
+/-- Extends the finite base cases through the next exceptional order. -/
 theorem wxz_exact_four_to_eleven {n : ℕ} (h₁ : 4 ≤ n) (h₂ : n ≤ 11) :
     f n = wxzValue n := by
   by_cases hsmall : n ≤ 9
@@ -431,22 +431,22 @@ theorem wxz_exact_four_to_eleven {n : ℕ} (h₁ : 4 ≤ n) (h₂ : n ≤ 11) :
     have hn : n = 10 ∨ n = 11 := by omega
     rcases hn with rfl | rfl <;> decide +kernel
 
-/-- Negative control: deleting the exceptional correction at n=7 is rejected. -/
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in
+/-- Negative control: deleting the exceptional correction at n=7 is rejected. -/
 theorem grid_rejects_uncorrected_seven : ¬ gridCheckAt 7 (wxzUpper 7) := by
   decide +kernel
 
-/-- Perturbation control: decreasing the correct answer at n=4 is rejected. -/
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in
+/-- Perturbation control: decreasing the correct answer at n=4 is rejected. -/
 theorem grid_rejects_perturbed_four : ¬ gridCheckAt 4 (wxzValue 4 - 1) := by
   decide +kernel
 
-/-- Boundary control: below n=4 the bad-pair set can be empty.
-Thus witness-based completeness needs the stated 4 ≤ n hypothesis. -/
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in
+/-- Boundary control: below n=4 the bad-pair set can be empty.
+Thus witness-based completeness needs the stated 4 ≤ n hypothesis. -/
 theorem grid_values_three_empty : gridValues 3 = ∅ := by
   decide +kernel
 
