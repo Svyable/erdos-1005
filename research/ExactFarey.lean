@@ -163,4 +163,15 @@ theorem exact_of_bounds (n : ℕ) (hn : 4 ≤ n)
 #print axioms f_eq_exec
 #print axioms exact_of_bounds
 
+/-- Finite kernel reduction using the computable coprime enumeration,
+not the noncomputable grid or the previously checked limit. -/
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem exact_four_to_nine (n : ℕ) (hn : 4 ≤ n) (h9 : n ≤ 9) :
+    f n = expected n := by
+  rw [f_eq_exec n hn]
+  interval_cases n <;> decide
+
+#print axioms exact_four_to_nine
+
 end Erdos1005Exact
