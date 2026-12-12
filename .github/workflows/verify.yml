@@ -55,9 +55,14 @@ jobs:
                    'Erdos1005.gridBetween_card',
                    'Erdos1005.mem_gridBadPairs',
                    'Erdos1005.mem_gridValues',
+                   'Erdos1005.gridCheckAt_iff_exact',
                    'Erdos1005.gridCheck_iff_exact',
                    'Erdos1005.wxz_exact_four_to_nine',
-                   'Erdos1005.wxz_exact_of_cutoff']
+                   'Erdos1005.wxz_exact_four_to_eleven',
+                   'Erdos1005.wxz_exact_of_cutoff',
+                   'Erdos1005.grid_rejects_uncorrected_seven',
+                   'Erdos1005.grid_rejects_perturbed_four',
+                   'Erdos1005.grid_values_three_empty']
           for name in names:
               m = re.search(re.escape("'" + name + "'") +
                             r" depends on axioms: \[([^\]]*)\]", s)
@@ -67,6 +72,7 @@ jobs:
                   axioms = set()
               else:
                   raise SystemExit("Missing axiom report: " + name)
-              assert axioms <= {'propext', 'Classical.choice', 'Quot.sound'}, (name, axioms)
+              if not axioms <= {'propext', 'Classical.choice', 'Quot.sound'}:
+                  raise SystemExit(f"Unexpected axioms for {name}: {sorted(axioms)}")
               print(name, sorted(axioms))
           PY

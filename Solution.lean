@@ -303,6 +303,7 @@ end Erdos1005
 #print axioms Erdos1005.wxz_upper_four
 #print axioms Erdos1005.f_four_mul_le
 
+
 namespace Erdos1005
 
 /-- Computable enumeration of all reduced rational values, with duplicates
@@ -372,26 +373,35 @@ theorem mem_gridValues {n k : ℕ} :
     exact Finset.mem_image.mpr ⟨(x,y),mem_gridBadPairs.mpr hxy,
       (gridBetween_card n x y).trans he⟩
 
-/-- A finite executable certificate. Kernel reduction is sufficient for
-small orders; this is not an assumption about the large-order tail. -/
-def gridCheck (n : ℕ) : Prop :=
-  wxzValue n ∈ gridValues n ∧
-  ∀ k ∈ gridValues n, wxzValue n ≤ k
+/-- A finite certificate for an explicit proposed value. Membership
+supplies a witness and the universal clause checks all badly ordered pairs. -/
+def gridCheckAt (n value : ℕ) : Prop :=
+  value ∈ gridValues n ∧ ∀ k ∈ gridValues n, value ≤ k
+
+instance (n value : ℕ) : Decidable (gridCheckAt n value) := by
+  unfold gridCheckAt
+  infer_instance
+
+/-- The exact Wang--Xie--Zhao value supplied to the generic checker. -/
+def gridCheck (n : ℕ) : Prop := gridCheckAt n (wxzValue n)
 
 instance (n : ℕ) : Decidable (gridCheck n) := by
   unfold gridCheck
   infer_instance
 
-theorem gridCheck_iff_exact {n : ℕ} (hn : 4 ≤ n) :
-    gridCheck n ↔ f n = wxzValue n := by
+/-- Soundness and completeness for the canonical Farey minimum.
+The nonempty-pair hypothesis is supplied by the explicit bound 4 ≤ n. -/
+theorem gridCheckAt_iff_exact {n value : ℕ} (hn : 4 ≤ n) :
+    gridCheckAt n value ↔ f n = value := by
   constructor
   · rintro ⟨hm,hl⟩
-    apply (wxz_exact_iff hn).mpr
-    constructor
-    · intro x y hxy
-      exact hl _ (mem_gridValues.mpr ⟨x,y,hxy,rfl⟩)
+    apply le_antisymm
     · obtain ⟨x,y,hxy,he⟩ := mem_gridValues.mp hm
-      exact ⟨x,y,hxy,he.le⟩
+      rw [f_eq_fVal, ← he]
+      exact fVal_le_of_badlyOrdered hxy
+    · obtain ⟨x,y,hxy,he⟩ := f_attained hn
+      rw [← he]
+      exact hl _ (mem_gridValues.mpr ⟨x,y,hxy,rfl⟩)
   · intro he
     obtain ⟨x,y,hxy,hcount⟩ := f_attained hn
     refine ⟨mem_gridValues.mpr ⟨x,y,hxy,hcount.trans he⟩,?_⟩
@@ -400,12 +410,45 @@ theorem gridCheck_iff_exact {n : ℕ} (hn : 4 ≤ n) :
     rw [← he,← hkv, f_eq_fVal]
     exact fVal_le_of_badlyOrdered huv
 
+theorem gridCheck_iff_exact {n : ℕ} (hn : 4 ≤ n) :
+    gridCheck n ↔ f n = wxzValue n := gridCheckAt_iff_exact hn
+
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
+set_option maxHeartbeats 10000000 in
 theorem wxz_exact_four_to_nine {n : ℕ} (h₁ : 4 ≤ n) (h₂ : n ≤ 9) :
     f n = wxzValue n := by
   apply (gridCheck_iff_exact h₁).mp
   interval_cases n <;> decide +kernel
+
+/-- Extends the finite base cases through the next exceptional order. -/
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 20000000 in
+theorem wxz_exact_four_to_eleven {n : ℕ} (h₁ : 4 ≤ n) (h₂ : n ≤ 11) :
+    f n = wxzValue n := by
+  by_cases hsmall : n ≤ 9
+  · exact wxz_exact_four_to_nine h₁ hsmall
+  · apply (gridCheck_iff_exact h₁).mp
+    have hn : n = 10 ∨ n = 11 := by omega
+    rcases hn with rfl | rfl <;> decide +kernel
+
+/-- Negative control: deleting the exceptional correction at n=7 is rejected. -/
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 10000000 in
+theorem grid_rejects_uncorrected_seven : ¬ gridCheckAt 7 (wxzUpper 7) := by
+  decide +kernel
+
+/-- Perturbation control: decreasing the correct answer at n=4 is rejected. -/
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 10000000 in
+theorem grid_rejects_perturbed_four : ¬ gridCheckAt 4 (wxzValue 4 - 1) := by
+  decide +kernel
+
+/-- Boundary control: below n=4 the bad-pair set can be empty.
+Thus witness-based completeness needs the stated 4 ≤ n hypothesis. -/
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 10000000 in
+theorem grid_values_three_empty : gridValues 3 = ∅ := by
+  decide +kernel
 
 /-
 BLOCKED: remaining finite orders and the analytic tail.
@@ -436,3 +479,9 @@ end Erdos1005
 #print axioms Erdos1005.gridCheck_iff_exact
 #print axioms Erdos1005.wxz_exact_four_to_nine
 #print axioms Erdos1005.wxz_exact_of_cutoff
+
+#print axioms Erdos1005.gridCheckAt_iff_exact
+#print axioms Erdos1005.wxz_exact_four_to_eleven
+#print axioms Erdos1005.grid_rejects_uncorrected_seven
+#print axioms Erdos1005.grid_rejects_perturbed_four
+#print axioms Erdos1005.grid_values_three_empty
