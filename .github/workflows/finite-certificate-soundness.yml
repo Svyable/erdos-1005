@@ -1,0 +1,66 @@
+name: Farey certificate soundness
+on:
+  pull_request:
+    paths:
+      - 'Solution.lean'
+      - 'Solution/**'
+      - '.github/workflows/finite-certificate-soundness.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'Solution.lean'
+      - 'Solution/**'
+      - '.github/workflows/finite-certificate-soundness.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: wxz-certificate-soundness-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  certificate-soundness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          build: false
+      - name: Build pinned existing checker
+        run: |
+          lake exe cache get
+          lake build Solution
+      - name: Check all-order certificate soundness and axioms
+        run: |
+          set -o pipefail
+          lake env lean -DwarningAsError=true Solution/FiniteKernelSoundness.lean | tee soundness-axioms.txt
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          text = Path('soundness-axioms.txt').read_text()
+          names = [
+              'gridCheckAt_sound', 'gridCheckAt_domain',
+              'gridCheckAt_iff_domain_and_exact', 'f_three_zero',
+              'gridCheckAt_three_falsifier',
+          ]
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          for name in names:
+              full = 'Erdos1005.' + name
+              match = re.search(re.escape("'" + full + "'") +
+                                r" depends on axioms: \[([^\]]*)\]", text)
+              if match:
+                  axioms = {v.strip() for v in match.group(1).split(',') if v.strip()}
+              elif "'" + full + "' does not depend on any axioms" in text:
+                  axioms = set()
+              else:
+                  raise SystemExit('Missing axiom report: ' + full)
+              if not axioms <= allowed:
+                  raise SystemExit(f'Unexpected axioms for {full}: {sorted(axioms)}')
+              print(full, sorted(axioms))
+          source = Path('Solution/FiniteKernelSoundness.lean').read_text()
+          if re.search(r'^\s*(?:sorry|admit|axiom)\b', source, re.M):
+              raise SystemExit('Unproved declaration in soundness module')
+          print('PASS: named transitive axioms are standard only')
+          PY
