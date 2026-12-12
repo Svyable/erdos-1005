@@ -114,8 +114,7 @@ theorem nonfour_endpoint_data {m : ℕ} (hm : 1 ≤ m) :
   have hcR : Nat.Coprime (2*m+1) (4*m) := by
     rw [show 4*m = 2*(2*m) by omega, Nat.coprime_mul_iff_right]
     constructor
-    · simpa [Nat.mul_comm, Nat.add_comm] using
-        (Nat.coprime_add_mul_right_left 1 2 m).mpr (Nat.coprime_one_left 2)
+    · simp [Nat.mul_comm, Nat.add_comm]
     · simp
   have hL := nat_fraction_data (2*m) (4*m+1) (by omega) hcL
   have hR := nat_fraction_data (2*m+1) (4*m) (by omega) hcR
@@ -319,7 +318,7 @@ theorem f_nonfour_le_expected {n : ℕ} (hn : 92 ≤ n) (hmod : n%4 ≠ 0) :
   rw [expected_ge92 hn]
   have hm : 1 ≤ n/4 := by omega
   by_cases h3 : n%4=3
-  · simp only [hmod, if_false, h3, if_true]
+  · simp only [h3, if_true]
     have he : n = 4*(n/4)+3 := by omega
     have hb := f_nonfour_three_le (n/4) hm
     rwa [← he] at hb
@@ -328,8 +327,15 @@ theorem f_nonfour_le_expected {n : ℕ} (hn : 92 ≤ n) (hmod : n%4 ≠ 0) :
 
 /-- A concrete falsifier to dropping m>=2 in the three-residue interval
 bound: the same interval contains six fractions at order seven. -/
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem order_seven_interval_control :
     countExec 7 (nonfourLeft 1) (nonfourRight 1) = 6 := by
+  have hL : nonfourLeft 1 = mkRat 2 5 := by
+    norm_num [nonfourLeft, Rat.mkRat_eq_div]
+  have hR : nonfourRight 1 = mkRat 3 4 := by
+    norm_num [nonfourRight, Rat.mkRat_eq_div]
+  rw [hL, hR]
   decide
 
 #print axioms nonfour_two_integer_class
