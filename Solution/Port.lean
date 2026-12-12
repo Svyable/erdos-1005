@@ -3792,7 +3792,7 @@ theorem right_count_main (z w : ℚ) (hz0 : 0 ≤ z) (hzw : z < w) (hw1 : w ≤ 
     convert! left_count_main (1 - w) (1 - z) _ _ _ n using 1;
     · congr! 1; congr! 2; · exact_mod_cast one_sub_den z |> Eq.symm;
       · rw [div_mul_eq_mul_div, eq_div_iff] <;> norm_cast <;> norm_num;
-        rw [← Rat.mul_den_eq_num, ← Rat.mul_den_eq_num]; ring_nf; grind +suggestions;
+        rw [← Rat.mul_den_eq_num, ← Rat.mul_den_eq_num]; ring_nf; rw [one_sub_den, one_sub_den]; ring;
     · rw [Erdos1005.betweenCount_reflect];
     · linarith;
     · linarith;
@@ -3822,7 +3822,7 @@ theorem right_count_upper (z w : ℚ) (hzw : z < w) (n : ℕ) :
     convert! h_left_count_upper using 2; · convert! betweenCount_reflect n z w using 1;
     · congr! 2; · rw [one_sub_den];
       · rw [div_mul_eq_mul_div, eq_div_iff] <;> norm_cast <;> norm_num [Rat.den_nz];
-        rw [← Rat.mul_den_eq_num, ← Rat.mul_den_eq_num]; ring_nf; grind +suggestions
+        rw [← Rat.mul_den_eq_num, ← Rat.mul_den_eq_num]; ring_nf; rw [one_sub_den, one_sub_den]; ring
 
 /-
 `errTerm x z n ≤ M·(1 + log M)`, where `M = ⌈((n+1)/x.den)·u⌉₊` and

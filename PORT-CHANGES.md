@@ -45,3 +45,8 @@ headers restored.
 - `maxHeartbeats` raised 1000000 -> 8000000 on `right_count_main` /
   `right_count_upper`: `grind +suggestions` times out / fails at the
   original limit under CI at v4.33.0.
+- The two reflected-count `grind +suggestions` goals (identity in
+  `(1-w).den`, `(1-z).den`) replaced by deterministic
+  `rw [one_sub_den, one_sub_den]; ring` after `ring_nf`: grind timed
+  out at 1M heartbeats and failed at 8M under CI; the identity is a
+  pure ring identity once `(1-q).den = q.den` is rewritten.
