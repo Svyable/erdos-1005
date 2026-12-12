@@ -28,7 +28,7 @@ jobs:
           git clone --depth 1 --branch v4.33.1 https://github.com/leanprover-community/mathlib4.git "$RUNNER_TEMP/farey-mathlib"
           cd "$RUNNER_TEMP/farey-mathlib"
           test "$(git rev-parse HEAD)" = 0df444a360eaa60ab8c11dca51a86af692955474
-          lake exe cache get Mathlib/Tactic.lean Mathlib/Data/Set/Card.lean Mathlib/Algebra/BigOperators/Group/Finset/Sigma.lean Mathlib/Data/Finset/Prod.lean Mathlib/Data/Finset/Max.lean
+          lake exe cache get Mathlib/Tactic.lean Mathlib/Data/Set/Card.lean Mathlib/Algebra/BigOperators/Group/Finset/Sigma.lean Mathlib/Data/Finset/Prod.lean Mathlib/Data/Finset/Max.lean Mathlib/Data/Int/Interval.lean
       - name: Compile and audit exact declarations
         run: python3 scripts/verify-farey-upper.py "$RUNNER_TEMP/farey-mathlib"
       - uses: actions/upload-artifact@v4

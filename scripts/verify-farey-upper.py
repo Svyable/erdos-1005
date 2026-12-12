@@ -28,7 +28,7 @@ with tempfile.TemporaryDirectory(prefix="farey-upper-") as temporary:
         if re.search(r"\b(sorry|admit|native_decide)\b|^\s*(axiom|constant)\s", source_text, re.M):
             raise SystemExit("Forbidden proof escape: " + module)
         run = subprocess.run(
-            ["lean", "-DwarningAsError=true", "-o", str(pathlib.Path(temporary) / (module + ".olean")), str(source)],
+            ["lean", "--root=" + str(source.parent), "-DwarningAsError=true", "-o", str(pathlib.Path(temporary) / (module + ".olean")), str(source)],
             cwd=mathlib, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         all_output.append(run.stdout)
         print(run.stdout, flush=True)

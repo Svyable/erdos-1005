@@ -1,4 +1,5 @@
 import ExactFarey
+import Mathlib.Data.Int.Interval
 
 /-!
 Exact residue-class upper witnesses for the Wang--Xie--Zhao formula.
@@ -118,7 +119,7 @@ theorem nonfour_endpoint_data {m : ℕ} (hm : 1 ≤ m) :
     · simp
   have hL := nat_fraction_data (2*m) (4*m+1) (by omega) hcL
   have hR := nat_fraction_data (2*m+1) (4*m) (by omega) hcR
-  simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one] at hL hR
+  push_cast at hL hR
   exact ⟨hL.1, hL.2, hR.1, hR.2⟩
 
 theorem nonfour_bad_pair {n m : ℕ} (hm : 1 ≤ m) (hn : 4*m+1 ≤ n) :
@@ -143,8 +144,7 @@ theorem nonfour_bad_pair {n m : ℕ} (hm : 1 ≤ m) (hn : 4*m+1 ≤ n) :
     nlinarith
   · rw [hlN, hrN, hlD, hrD]
     push_cast
-    ring_nf
-    norm_num
+    nlinarith
 
 theorem nonfour_between_ineqs {n m : ℕ} (hm : 1 ≤ m) {q : ℚ}
     (hq : IsFarey n q)
@@ -219,7 +219,7 @@ theorem nonfourThreeCandidates_card (m : ℕ) :
 theorem nonfour_two_mem {n m : ℕ} (hm : 1 ≤ m) (hn : n ≤ 4*m+2) {q : ℚ}
     (hq : IsFarey n q) (hl : nonfourLeft m < q) (hr : q < nonfourRight m) :
     q ∈ nonfourTwoCandidates m := by
-  obtain ⟨hb, hlZ, hrZ⟩ := nonfour_between_ineqs hm hq hl hr
+  obtain ⟨_, hlZ, hrZ⟩ := nonfour_between_ineqs hm hq hl hr
   have hb' : (q.den:ℤ) ≤ 4*(m:ℤ)+2 := by exact_mod_cast hq.2.2.trans hn
   rcases nonfour_two_integer_class (by exact_mod_cast hm) hb' hlZ hrZ with
     h | ⟨h, hmin, hmax⟩ | ⟨ha, hb⟩
@@ -236,7 +236,7 @@ theorem nonfour_three_mem {m : ℕ} (hm : 2 ≤ m) {q : ℚ}
     (hq : IsFarey (4*m+3) q)
     (hl : nonfourLeft m < q) (hr : q < nonfourRight m) :
     q ∈ nonfourThreeCandidates m := by
-  obtain ⟨hb, hlZ, hrZ⟩ := nonfour_between_ineqs (by omega : 1 ≤ m) hq hl hr
+  obtain ⟨_, hlZ, hrZ⟩ := nonfour_between_ineqs (by omega : 1 ≤ m) hq hl hr
   have hb' : (q.den:ℤ) ≤ 4*(m:ℤ)+3 := by exact_mod_cast hq.2.2
   rcases nonfour_three_integer_class (by exact_mod_cast hm) hb' hlZ hrZ with
     h | ⟨h, hmin, hmax⟩ | ⟨ha,hb⟩ | ⟨ha,hb⟩
