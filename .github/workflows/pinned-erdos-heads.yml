@@ -18,13 +18,13 @@ jobs:
         include:
           - target: '650'
             repository: 'Svyable/unsolved-math-lab'
-            source_sha: '9f9def61fc09c9ec6347fc7258671b3b2bb3e9b2'
+            source_sha: '87ffd4d5a08200de1680699b9155a4ccbf51e4b5'
           - target: '677'
             repository: 'Svyable/unsolved-math-lab'
-            source_sha: 'c7fbdadc2de62e3f9187758cdb99d136ae87380a'
+            source_sha: 'b05631b6ee28fa3ba69b8fdd4d291b1df5145002'
           - target: '460'
             repository: 'Svyable/erdos-460'
-            source_sha: 'd6eb02932bbdcf1621d9138fc0ff976d3c3d99b3'
+            source_sha: 'd2d16ff2a875ceb0de0d3988ff894bcf5add386c'
     steps:
       - name: Check out verification harness
         uses: actions/checkout@v4
