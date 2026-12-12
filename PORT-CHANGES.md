@@ -19,3 +19,11 @@ against Lean/Mathlib `v4.35.0-rc2`:
 The source repository has no top-level license file (checked
 2026-12-11); the original authors retain all rights in the ported
 code.
+- `grind +suggestions` (4 occurrences) -> `grind`: in rc2 the
+  suggestion engine references a private Mathlib constant
+  (`_private...SpectralSequence..._proof_27`) that no longer exists,
+  failing elaboration (CI run 2026-12-12).
+- One `between_mem_Tset` case: `ring_nf/norm_num/rw [mul_inv_cancel₀]`
+  replaced by `simp [Tset]` (goal is `1/2 ∈ Tset m`, and `1/2` is an
+  explicit member of `Tset`; rc2 `norm_num` normalizes the goal so
+  the rewrite pattern no longer occurs).

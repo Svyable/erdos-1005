@@ -1879,11 +1879,7 @@ lemma between_mem_Tset {n m : ℕ} (hm : 1 ≤ m) (hn : n ≤ 4 * m + 3) {q : �
               by
                 ring;
       · grind +qlia;
-    · ring_nf at *; norm_num [show a ≠ 0 by linarith] at *;
-      rw [mul_inv_cancel₀
-          (by
-            norm_cast; linarith)];
-      norm_num [Tset];
+    · simp [Tset];
     · exact
         Finset.mem_union_left _ <|
           Finset.mem_image.mpr
@@ -3611,7 +3607,7 @@ theorem left_count_bridge_upper (x z : ℚ) (hxz : x < z) (n : ℕ) :
         intro hr
         have h_e : 1 ≤ (z.num * r.den - z.den * r.num : ℤ).toNat :=
           by
-            grind +suggestions
+            grind
         have h_e_le :
           (z.num * r.den - z.den * r.num : ℤ) <
             ((n + 1) / x.den * ((z.num * x.den - x.num * z.den) : ℤ) : ℝ) :=
@@ -3689,7 +3685,7 @@ theorem left_count_bridge_upper (x z : ℚ) (hxz : x < z) (n : ℕ) :
                   Int.isCoprime_iff_gcd_eq_one.mpr
                     (by
                       simpa [Int.gcd_natCast_natCast] using! r.reduced);
-              · grind +suggestions;
+              · grind;
         rw [← Set.InjOn.ncard_image h_inj]; apply_rules [Set.ncard_le_ncard];
         refine Set.Finite.subset (Set.finite_Ioo (0 : ℤ) (n + 1)) ?_; intro q hq;
         exact
@@ -3792,7 +3788,7 @@ theorem right_count_main (z w : ℚ) (hz0 : 0 ≤ z) (hzw : z < w) (hw1 : w ≤ 
     convert! left_count_main (1 - w) (1 - z) _ _ _ n using 1;
     · congr! 1; congr! 2; · exact_mod_cast one_sub_den z |> Eq.symm;
       · rw [div_mul_eq_mul_div, eq_div_iff] <;> norm_cast <;> norm_num;
-        rw [← Rat.mul_den_eq_num, ← Rat.mul_den_eq_num]; ring_nf; grind +suggestions;
+        rw [← Rat.mul_den_eq_num, ← Rat.mul_den_eq_num]; ring_nf; grind;
     · rw [Erdos1005.betweenCount_reflect];
     · linarith;
     · linarith;
@@ -3822,7 +3818,7 @@ theorem right_count_upper (z w : ℚ) (hzw : z < w) (n : ℕ) :
     convert! h_left_count_upper using 2; · convert! betweenCount_reflect n z w using 1;
     · congr! 2; · rw [one_sub_den];
       · rw [div_mul_eq_mul_div, eq_div_iff] <;> norm_cast <;> norm_num [Rat.den_nz];
-        rw [← Rat.mul_den_eq_num, ← Rat.mul_den_eq_num]; ring_nf; grind +suggestions
+        rw [← Rat.mul_den_eq_num, ← Rat.mul_den_eq_num]; ring_nf; grind
 
 /-
 `errTerm x z n ≤ M·(1 + log M)`, where `M = ⌈((n+1)/x.den)·u⌉₊` and
