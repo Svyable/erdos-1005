@@ -23,6 +23,7 @@
 module
 
 public import Solution.Port
+public import research.ExactFarey
 
 @[expose] public section
 
@@ -182,31 +183,14 @@ end Erdos1005
 
 namespace Erdos1005
 
-/-- Computable enumeration of all reduced rational values, with duplicates
-removed by Finset.image. No noncomputable choice in the checker. -/
+/-- Reuse the natural-number, reduced-fraction enumerator from the exact
+reduction (PR #4). No `Int.Icc` order instance enters execution. -/
 def fareyGrid (n : ℕ) : Finset ℚ :=
-  (((Finset.Icc (0 : ℤ) (n : ℤ)).product (Finset.Icc (1 : ℕ) n)).image
-    (fun p : ℤ × ℕ => (p.1 : ℚ) / (p.2 : ℚ))).filter
-      (fun q => 0 ≤ q ∧ q ≤ 1 ∧ q.den ≤ n)
+  Erdos1005Exact.fareyFinset n
 
 theorem mem_fareyGrid {n : ℕ} {q : ℚ} :
-    q ∈ fareyGrid n ↔ IsFarey n q := by
-  constructor
-  · intro h
-    exact (Finset.mem_filter.mp h).2
-  · intro h
-    apply Finset.mem_filter.mpr
-    refine ⟨?_, h⟩
-    apply Finset.mem_image.mpr
-    have hn0 : 0 ≤ q.num := Rat.num_nonneg.mpr h.1
-    have hnd : q.num ≤ (q.den : ℤ) := by
-      simpa [Rat.le_iff] using h.2.1
-    have hnn : q.num ≤ (n : ℤ) :=
-      hnd.trans (by exact_mod_cast h.2.2)
-    refine ⟨(q.num,q.den), Finset.mem_product.mpr
-      ⟨Finset.mem_Icc.mpr ⟨hn0,hnn⟩,
-        Finset.mem_Icc.mpr ⟨q.pos,h.2.2⟩⟩,?_⟩
-    exact q.num_div_den
+    q ∈ fareyGrid n ↔ IsFarey n q :=
+  Erdos1005Exact.mem_fareyFinset n q
 
 def gridBetween (n : ℕ) (x y : ℚ) : Finset ℚ :=
   (fareyGrid n).filter (fun q => x < q ∧ q < y)
@@ -217,7 +201,7 @@ theorem gridBetween_card (n : ℕ) (x y : ℚ) :
       {q : ℚ | IsFarey n q ∧ x < q ∧ q < y} := by
     ext q
     simp only [Finset.mem_coe, gridBetween, Finset.mem_filter,
-      mem_fareyGrid, Set.mem_setOf_eq]
+      mem_fareyGrid, Set.mem_ofPred_eq]
   unfold betweenCount
   rw [← he, Set.ncard_coe_finset]
 
@@ -227,6 +211,7 @@ def gridBadPairs (n : ℕ) : Finset (ℚ × ℚ) :=
 
 theorem mem_gridBadPairs {n : ℕ} {p : ℚ × ℚ} :
     p ∈ gridBadPairs n ↔ BadlyOrdered n p.1 p.2 := by
+  rcases p with ⟨x, y⟩
   simp only [gridBadPairs, Finset.mem_filter, Finset.mem_product,
     mem_fareyGrid, BadlyOrdered, and_assoc]
 
@@ -289,7 +274,7 @@ The latter requires the effective uniform lower bound, not asymptotics
 alone. No axiom or unproved declaration introduced for either.
 -/
 
-theorem wxz_exact_of_cutoff (K : ℕ) (hK : 10 ≤ K)
+theorem wxz_exact_of_cutoff (K : ℕ) (_hK : 10 ≤ K)
     (finite : ∀ n : ℕ, 10 ≤ n → n < K → gridCheck n)
     (tail : ∀ n : ℕ, K ≤ n → f n = wxzValue n) :
     ∀ n : ℕ, 4 ≤ n → f n = wxzValue n := by

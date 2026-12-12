@@ -27,16 +27,17 @@ jobs:
       - name: Audit sorries and axioms
         run: |
           set -o pipefail
+          lake env lean -DwarningAsError=true research/ExactFarey.lean | tee exact-axioms.txt
           lake env lean -DwarningAsError=true Solution.lean | tee axioms.txt
           if grep -q "declaration uses 'sorry'" axioms.txt; then
             echo "SORRY found in audited path"; exit 1
           fi
-          if grep -rnE "^[[:space:]]*(sorry|admit)([[:space:]]|$)" Solution.lean Solution/Port.lean; then
+          if grep -rnE "^[[:space:]]*(sorry|admit)([[:space:]]|$)" Solution.lean Solution/Port.lean research/ExactFarey.lean; then
             echo "sorry/admit token in solution sources"; exit 1
           fi
           python3 - <<'PY'
           import re, pathlib
-          s = pathlib.Path('axioms.txt').read_text()
+          s = pathlib.Path('axioms.txt').read_text() + pathlib.Path('exact-axioms.txt').read_text()
           names = ['Erdos1005.erdos_1005.variants.constant',
                    'Erdos1005.erdos_1005',
                    'Erdos1005.wxz_exception_bound',
@@ -50,7 +51,13 @@ jobs:
                    'Erdos1005.mem_gridValues',
                    'Erdos1005.gridCheck_iff_exact',
                    'Erdos1005.wxz_exact_four_to_nine',
-                   'Erdos1005.wxz_exact_of_cutoff']
+                   'Erdos1005.wxz_exact_of_cutoff',
+                   'Erdos1005Exact.mem_fareyFinset',
+                   'Erdos1005Exact.countExec_eq',
+                   'Erdos1005Exact.mem_badCounts',
+                   'Erdos1005Exact.f_eq_exec',
+                   'Erdos1005Exact.exact_of_bounds',
+                   'Erdos1005Exact.exact_four_to_nine']
           for name in names:
               m = re.search(re.escape("'" + name + "'") +
                             r" depends on axioms: \[([^\]]*)\]", s)
