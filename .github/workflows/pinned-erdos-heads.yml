@@ -1,0 +1,152 @@
+name: Pinned Erdos source-head audit
+on:
+  push:
+    branches:
+      - 'verification/pinned-erdos-heads-dec12-finite-lanes'
+    paths:
+      - '.github/workflows/pinned-erdos-heads.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    name: Pinned source ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: '650'
+            repository: 'Svyable/unsolved-math-lab'
+            source_sha: '9f9def61fc09c9ec6347fc7258671b3b2bb3e9b2'
+          - target: '677'
+            repository: 'Svyable/unsolved-math-lab'
+            source_sha: 'c7fbdadc2de62e3f9187758cdb99d136ae87380a'
+          - target: '460'
+            repository: 'Svyable/erdos-460'
+            source_sha: 'd6eb02932bbdcf1621d9138fc0ff976d3c3d99b3'
+    steps:
+      - name: Check out verification harness
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: harness
+      - name: Check out immutable source
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ matrix.repository }}
+          ref: ${{ matrix.source_sha }}
+          path: source
+      - name: Verify source identity
+        env:
+          EXPECTED_SOURCE_SHA: ${{ matrix.source_sha }}
+        run: |
+          set -euo pipefail
+          observed="$(git -C "$GITHUB_WORKSPACE/source" rev-parse HEAD)"
+          test "$observed" = "$EXPECTED_SOURCE_SHA"
+          echo "VERIFIED_SOURCE_HEAD=$observed"
+          echo "HARNESS_HEAD=$(git -C "$GITHUB_WORKSPACE/harness" rev-parse HEAD)"
+      - name: Install immutable Lean and Mathlib
+        run: |
+          set -euo pipefail
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.33.1
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          git init "$RUNNER_TEMP/mathlib"
+          cd "$RUNNER_TEMP/mathlib"
+          git remote add origin https://github.com/leanprover-community/mathlib4.git
+          git fetch --depth=1 origin 0df444a360eaa60ab8c11dca51a86af692955474
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = 0df444a360eaa60ab8c11dca51a86af692955474
+          lake exe cache get Mathlib/Tactic.lean Mathlib/Combinatorics/Hall/Basic.lean Mathlib/Algebra/Order/Archimedean/Real/Basic.lean Mathlib/Algebra/Order/BigOperators/Group/Finset.lean Mathlib/Data/Nat/ModEq.lean Mathlib/Data/Finset/Interval.lean Mathlib/Data/Int/Interval.lean Mathlib/Data/Int/GCD.lean Mathlib/Data/Set/Card.lean Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean Mathlib/Data/Fintype/EquivFin.lean Mathlib/Data/Finset/Max.lean Mathlib/Data/Real/Basic.lean Mathlib/Order/Antichain.lean
+      - name: Compile and audit exact named declarations
+        env:
+          TARGET: ${{ matrix.target }}
+          SOURCE_SHA: ${{ matrix.source_sha }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, pathlib, re, shutil, subprocess
+          target=os.environ['TARGET']
+          source=pathlib.Path(os.environ['GITHUB_WORKSPACE'])/'source'
+          temp=pathlib.Path(os.environ['RUNNER_TEMP'])
+          mathlib=temp/'mathlib'
+          work=temp/('verify-'+target)
+          work.mkdir()
+          (work/'lean-toolchain').write_text('leanprover/lean4:v4.33.1\n')
+          specs={
+            '650': {
+              'dir':'research/erdos-650-ten',
+              'files':['TenTransport.lean','SuccessorCollisions.lean'],
+              'emit':[],
+              'expected':['Erdos650TenTransport.integer_matching','Erdos650TenTransport.fScale_three_ten',
+                'Erdos650Successor.collision_pairs_card','Erdos650Successor.successor_union_capacity',
+                'Erdos650Successor.eleven_two_left_capacity','Erdos650Successor.boundary_ten_capacity',
+                'Erdos650Successor.tight_example','Erdos650Successor.difference_hypothesis_falsifier']},
+            '677': {
+              'dir':'research/erdos-677-seven',
+              'files':['SevenCorrection.lean'],
+              'emit':[],
+              'expected':['Erdos677Seven.'+n for n in ['no_two_hits','hit_small','occ_eq_correction','period60',
+                'mixed_210','mixed_420','first_dvd_blockLCM','large_zero_in_residue','separated_zero_residues']]},
+            '460': {
+              'dir':'research',
+              'files':['AcquisitionFixedPoint.lean','OwnerReuse.lean','ActualOwnerRetirement.lean'],
+              'emit':['AcquisitionFixedPoint.lean','OwnerReuse.lean'],
+              'expected':['Erdos460.OwnerReuse.'+n for n in ['retired_mass_le_incidence','mass_split',
+                'expensive_only_mass','forced_cut_le_capacity_add_miss']]
+                + ['Erdos460.ActualOwnerRetirement.'+n for n in ['positiveSupport_eq_costSupport','prime_owner_mem',
+                'legal_blocker_mem','retired_mass_le_real_incidence','real_mass_split','label_mass_by_owner',
+                'actual_cheap_retirement','actual_residual_mass','residual_has_no_cheap_label']]}}
+          spec=specs[target]
+          for name in spec['files']:
+              shutil.copyfile(source/spec['dir']/name,work/name)
+          env=os.environ.copy()
+          paths=[work,mathlib/'.lake/build/lib/lean']+list((mathlib/'.lake/packages').glob('*/.lake/build/lib/lean'))
+          env['LEAN_PATH']=':'.join(map(str,paths))
+          outputs=[]
+          failed=[]
+          for name in spec['files']:
+              cmd=['lean','+leanprover/lean4:v4.33.1','-DwarningAsError=true']
+              if name in spec['emit']:
+                  cmd+=['-o',str(pathlib.Path(name).with_suffix('.olean'))]
+              cmd.append(name)
+              print('COMPILING',target,os.environ['SOURCE_SHA'],name,flush=True)
+              result=subprocess.run(cmd,cwd=work,env=env,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+              print(result.stdout,flush=True)
+              (work/(name+'.log')).write_text(result.stdout)
+              if name!='AcquisitionFixedPoint.lean':
+                  outputs.append(result.stdout)
+              if result.returncode:
+                  failed.append((name,result.returncode))
+          combined='\n'.join(outputs)
+          rows=re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]",combined)
+          rows += [(name,'') for name in re.findall(r"'([^']+)' does not depend on any axioms",combined)]
+          expected=set(spec['expected'])
+          actual={name for name,_ in rows}
+          allowed={'propext','Classical.choice','Quot.sound'}
+          if actual!=expected or len(rows)!=len(expected):
+              failed.append(('axiom names',{'missing':sorted(expected-actual),'extra':sorted(actual-expected)}))
+          for name,axs in rows:
+              seen={x.strip() for x in axs.split(',') if x.strip()}
+              if not seen<=allowed:
+                  failed.append((name,sorted(seen-allowed)))
+          if failed:
+              raise SystemExit('SOURCE AUDIT FAILED: '+repr(failed))
+          print('SOURCE AUDIT PASS',target,'source='+os.environ['SOURCE_SHA'],'declarations='+str(len(expected)),flush=True)
+          PY
+      - name: Independent finite replay
+        if: always()
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE/source"
+          if [ "$TARGET" = 650 ]; then
+            python3 -O research/erdos-650-ten/check_ten_transport.py
+          elif [ "$TARGET" = 460 ]; then
+            python3 research/check_actual_owner_retirement.py
+            python3 -O research/check_actual_owner_retirement.py
+          else
+            echo "677 controls are kernel theorems in SevenCorrection.lean"
+          fi
