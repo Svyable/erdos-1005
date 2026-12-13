@@ -16,6 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
         with:
@@ -50,13 +51,29 @@ jobs:
                    'Erdos1005.between_four_le',
                    'Erdos1005.wxz_four_value',
                    'Erdos1005.wxz_upper_four',
-                   'Erdos1005.f_four_mul_le']
+                   'Erdos1005.f_four_mul_le',
+                   'Erdos1005.mem_fareyGrid',
+                   'Erdos1005.gridBetween_card',
+                   'Erdos1005.mem_gridBadPairs',
+                   'Erdos1005.mem_gridValues',
+                   'Erdos1005.gridCheckAt_iff_exact',
+                   'Erdos1005.gridCheck_iff_exact',
+                   'Erdos1005.wxz_exact_four_to_nine',
+                   'Erdos1005.wxz_exact_four_to_eleven',
+                   'Erdos1005.wxz_exact_of_cutoff',
+                   'Erdos1005.grid_rejects_uncorrected_seven',
+                   'Erdos1005.grid_rejects_perturbed_four',
+                   'Erdos1005.grid_values_three_empty']
           for name in names:
               m = re.search(re.escape("'" + name + "'") +
                             r" depends on axioms: \[([^\]]*)\]", s)
-              if not m:
+              if m:
+                  axioms = {x.strip() for x in m.group(1).split(',') if x.strip()}
+              elif "'" + name + "' does not depend on any axioms" in s:
+                  axioms = set()
+              else:
                   raise SystemExit("Missing axiom report: " + name)
-              axioms = {x.strip() for x in m.group(1).split(',') if x.strip()}
-              assert axioms <= {'propext', 'Classical.choice', 'Quot.sound'}, (name, axioms)
+              if not axioms <= {'propext', 'Classical.choice', 'Quot.sound'}:
+                  raise SystemExit(f"Unexpected axioms for {name}: {sorted(axioms)}")
               print(name, sorted(axioms))
           PY

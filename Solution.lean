@@ -302,3 +302,186 @@ end Erdos1005
 #print axioms Erdos1005.wxz_four_value
 #print axioms Erdos1005.wxz_upper_four
 #print axioms Erdos1005.f_four_mul_le
+
+
+namespace Erdos1005
+
+/-- Computable enumeration of all reduced rational values, with duplicates
+removed by Finset.image. No noncomputable choice in the checker. -/
+def fareyGrid (n : ℕ) : Finset ℚ :=
+  (((Finset.range (n + 1)).product (Finset.Icc (1 : ℕ) n)).image
+    (fun p : ℕ × ℕ => (p.1 : ℚ) / (p.2 : ℚ))).filter
+      (fun q => 0 ≤ q ∧ q ≤ 1 ∧ q.den ≤ n)
+
+theorem mem_fareyGrid {n : ℕ} {q : ℚ} :
+    q ∈ fareyGrid n ↔ IsFarey n q := by
+  constructor
+  · intro h
+    exact (Finset.mem_filter.mp h).2
+  · intro h
+    apply Finset.mem_filter.mpr
+    refine ⟨?_, h⟩
+    apply Finset.mem_image.mpr
+    have hn0 : 0 ≤ q.num := Rat.num_nonneg.mpr h.1
+    have hnd : q.num ≤ (q.den : ℤ) := by
+      simpa [Rat.le_iff] using h.2.1
+    have hnn : q.num ≤ (n : ℤ) :=
+      hnd.trans (by exact_mod_cast h.2.2)
+    refine ⟨(q.num.natAbs,q.den), Finset.mem_product.mpr
+      ⟨Finset.mem_range.mpr ?_,
+        Finset.mem_Icc.mpr ⟨q.pos,h.2.2⟩⟩,?_⟩
+    · have hcast := Int.natAbs_of_nonneg hn0
+      omega
+    · rw [← Int.cast_natCast, Int.natAbs_of_nonneg hn0]
+      exact q.num_div_den
+
+def gridBetween (n : ℕ) (x y : ℚ) : Finset ℚ :=
+  (fareyGrid n).filter (fun q => x < q ∧ q < y)
+
+theorem gridBetween_card (n : ℕ) (x y : ℚ) :
+    (gridBetween n x y).card = betweenCount n x y := by
+  have he : (↑(gridBetween n x y) : Set ℚ) =
+      {q : ℚ | IsFarey n q ∧ x < q ∧ q < y} := by
+    ext q
+    simp only [Finset.mem_coe, gridBetween, Finset.mem_filter,
+      mem_fareyGrid, Set.mem_ofPred_eq]
+  unfold betweenCount
+  rw [← he, Set.ncard_coe_finset]
+
+def gridBadPairs (n : ℕ) : Finset (ℚ × ℚ) :=
+  ((fareyGrid n).product (fareyGrid n)).filter
+    (fun p => p.1 < p.2 ∧ p.1.num < p.2.num ∧ p.2.den < p.1.den)
+
+theorem mem_gridBadPairs {n : ℕ} {p : ℚ × ℚ} :
+    p ∈ gridBadPairs n ↔ BadlyOrdered n p.1 p.2 := by
+  rcases p with ⟨x,y⟩
+  simp only [gridBadPairs, Finset.mem_filter, Finset.product_eq_sprod,
+    Finset.mem_product, mem_fareyGrid, BadlyOrdered, and_assoc]
+
+def gridValues (n : ℕ) : Finset ℕ :=
+  (gridBadPairs n).image (fun p => (gridBetween n p.1 p.2).card)
+
+theorem mem_gridValues {n k : ℕ} :
+    k ∈ gridValues n ↔
+      ∃ x y : ℚ, BadlyOrdered n x y ∧ betweenCount n x y = k := by
+  constructor
+  · intro h
+    obtain ⟨p,hp,he⟩ := Finset.mem_image.mp h
+    exact ⟨p.1,p.2,mem_gridBadPairs.mp hp,
+      (gridBetween_card n p.1 p.2).symm.trans he⟩
+  · rintro ⟨x,y,hxy,he⟩
+    exact Finset.mem_image.mpr ⟨(x,y),mem_gridBadPairs.mpr hxy,
+      (gridBetween_card n x y).trans he⟩
+
+/-- A finite certificate for an explicit proposed value. Membership
+supplies a witness and the universal clause checks all badly ordered pairs. -/
+def gridCheckAt (n value : ℕ) : Prop :=
+  value ∈ gridValues n ∧ ∀ k ∈ gridValues n, value ≤ k
+
+instance (n value : ℕ) : Decidable (gridCheckAt n value) := by
+  unfold gridCheckAt
+  infer_instance
+
+/-- The exact Wang--Xie--Zhao value supplied to the generic checker. -/
+def gridCheck (n : ℕ) : Prop := gridCheckAt n (wxzValue n)
+
+instance (n : ℕ) : Decidable (gridCheck n) := by
+  unfold gridCheck
+  infer_instance
+
+/-- Soundness and completeness for the canonical Farey minimum.
+The nonempty-pair hypothesis is supplied by the explicit bound 4 ≤ n. -/
+theorem gridCheckAt_iff_exact {n value : ℕ} (hn : 4 ≤ n) :
+    gridCheckAt n value ↔ f n = value := by
+  constructor
+  · rintro ⟨hm,hl⟩
+    apply le_antisymm
+    · obtain ⟨x,y,hxy,he⟩ := mem_gridValues.mp hm
+      rw [f_eq_fVal, ← he]
+      exact fVal_le_of_badlyOrdered hxy
+    · obtain ⟨x,y,hxy,he⟩ := f_attained hn
+      rw [← he]
+      exact hl _ (mem_gridValues.mpr ⟨x,y,hxy,rfl⟩)
+  · intro he
+    obtain ⟨x,y,hxy,hcount⟩ := f_attained hn
+    refine ⟨mem_gridValues.mpr ⟨x,y,hxy,hcount.trans he⟩,?_⟩
+    intro k hk
+    obtain ⟨u,v,huv,hkv⟩ := mem_gridValues.mp hk
+    rw [← he,← hkv, f_eq_fVal]
+    exact fVal_le_of_badlyOrdered huv
+
+theorem gridCheck_iff_exact {n : ℕ} (hn : 4 ≤ n) :
+    gridCheck n ↔ f n = wxzValue n := gridCheckAt_iff_exact hn
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 10000000 in
+theorem wxz_exact_four_to_nine {n : ℕ} (h₁ : 4 ≤ n) (h₂ : n ≤ 9) :
+    f n = wxzValue n := by
+  apply (gridCheck_iff_exact h₁).mp
+  interval_cases n <;> decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 20000000 in
+/-- Extends the finite base cases through the next exceptional order. -/
+theorem wxz_exact_four_to_eleven {n : ℕ} (h₁ : 4 ≤ n) (h₂ : n ≤ 11) :
+    f n = wxzValue n := by
+  by_cases hsmall : n ≤ 9
+  · exact wxz_exact_four_to_nine h₁ hsmall
+  · apply (gridCheck_iff_exact h₁).mp
+    have hn : n = 10 ∨ n = 11 := by omega
+    rcases hn with rfl | rfl <;> decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 10000000 in
+/-- Negative control: deleting the exceptional correction at n=7 is rejected. -/
+theorem grid_rejects_uncorrected_seven : ¬ gridCheckAt 7 (wxzUpper 7) := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 10000000 in
+/-- Perturbation control: decreasing the correct answer at n=4 is rejected. -/
+theorem grid_rejects_perturbed_four : ¬ gridCheckAt 4 (wxzValue 4 - 1) := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 10000000 in
+/-- Boundary control: below n=4 the bad-pair set can be empty.
+Thus witness-based completeness needs the stated 4 ≤ n hypothesis. -/
+theorem grid_values_three_empty : gridValues 3 = ∅ := by
+  decide +kernel
+
+/-
+BLOCKED: remaining finite orders and the analytic tail.
+For any explicit cutoff K ≥ 10 it suffices to prove:
+  finite : ∀ n : ℕ, 10 ≤ n → n < K → gridCheck n
+  tail : ∀ n : ℕ, K ≤ n → f n = wxzValue n
+The latter requires the effective uniform lower bound, not asymptotics
+alone. No axiom or unproved declaration introduced for either.
+-/
+
+theorem wxz_exact_of_cutoff (K : ℕ) (_hK : 10 ≤ K)
+    (finite : ∀ n : ℕ, 10 ≤ n → n < K → gridCheck n)
+    (tail : ∀ n : ℕ, K ≤ n → f n = wxzValue n) :
+    ∀ n : ℕ, 4 ≤ n → f n = wxzValue n := by
+  intro n hn
+  by_cases hsmall : n ≤ 9
+  · exact wxz_exact_four_to_nine hn hsmall
+  · by_cases htail : K ≤ n
+    · exact tail n htail
+    · exact (gridCheck_iff_exact hn).mp (finite n (by omega) (by omega))
+
+end Erdos1005
+
+#print axioms Erdos1005.mem_fareyGrid
+#print axioms Erdos1005.gridBetween_card
+#print axioms Erdos1005.mem_gridBadPairs
+#print axioms Erdos1005.mem_gridValues
+#print axioms Erdos1005.gridCheck_iff_exact
+#print axioms Erdos1005.wxz_exact_four_to_nine
+#print axioms Erdos1005.wxz_exact_of_cutoff
+
+#print axioms Erdos1005.gridCheckAt_iff_exact
+#print axioms Erdos1005.wxz_exact_four_to_eleven
+#print axioms Erdos1005.grid_rejects_uncorrected_seven
+#print axioms Erdos1005.grid_rejects_perturbed_four
+#print axioms Erdos1005.grid_values_three_empty
