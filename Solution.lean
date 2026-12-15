@@ -23,7 +23,6 @@
 module
 
 public import Solution.Port
-public import research.ExactFareyExceptions
 
 @[expose] public section
 
@@ -486,39 +485,3 @@ end Erdos1005
 #print axioms Erdos1005.grid_rejects_uncorrected_seven
 #print axioms Erdos1005.grid_rejects_perturbed_four
 #print axioms Erdos1005.grid_values_three_empty
-
-
-namespace Erdos1005
-
-/-- The all-order elementary lower hypothesis suggested above is false.
-At order 7, x=2/7 admits the badly ordered partner 3/5, but its elementary
-interval (2/7,1/2) has only three fractions, whereas the WXZ value is four. -/
-theorem wxz_elementary_uniform_lower_false :
-    ¬ (∀ n : ℕ, 4 ≤ n → ∀ x : ℚ, (∃ y, BadlyOrdered n x y) →
-      wxzValue n ≤ betweenCount n x (elemR x)) := by
-  intro h
-  have hbad : BadlyOrdered 7 (mkRat 2 7) (mkRat 3 5) := by
-    unfold BadlyOrdered IsFarey
-    decide +kernel
-  have he : elemR (mkRat 2 7) = mkRat 1 2 := by
-    norm_num [elemR, Rat.mkRat_eq_div]
-  have hc : betweenCount 7 (mkRat 2 7) (elemR (mkRat 2 7)) = 3 := by
-    rw [he]
-    exact (Erdos1005Exact.countExec_eq 7 (mkRat 2 7) (mkRat 1 2)).symm.trans
-      Erdos1005Exact.elementary_seven_count
-  have hv : wxzValue 7 = 4 := by decide +kernel
-  have hh := h 7 (by decide) (mkRat 2 7) ⟨mkRat 3 5, hbad⟩
-  rw [hv, hc] at hh
-  omega
-
-theorem wxz_fifteen_exception_upper : f 15 ≤ 5 :=
-  Erdos1005Exact.fifteen_exception_upper
-
-theorem wxz_twentyseven_exception_upper : f 27 ≤ 8 :=
-  Erdos1005Exact.twentyseven_exception_upper
-
-end Erdos1005
-
-#print axioms Erdos1005.wxz_elementary_uniform_lower_false
-#print axioms Erdos1005.wxz_fifteen_exception_upper
-#print axioms Erdos1005.wxz_twentyseven_exception_upper

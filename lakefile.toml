@@ -1,6 +1,6 @@
 name = "Erdos1005"
 version = "0.1.0"
-defaultTargets = ["Challenge", "Solution"]
+defaultTargets = ["Challenge", "Solution", "ExactFarey"]
 
 [leanOptions]
 autoImplicit = false
