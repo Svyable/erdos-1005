@@ -1,0 +1,69 @@
+name: Farey residue upper audit
+on:
+  pull_request:
+    paths:
+      - 'Solution.lean'
+      - 'Solution/**'
+      - '.github/workflows/residue-upper.yml'
+      - 'research/RESIDUE-UPPER.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: wxz-residue-upper-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          build: false
+          test: false
+      - name: Build existing canonical checker
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          lean --version
+          lake build Solution
+      - name: Check all residue witnesses and boundary control
+        run: |
+          set -euo pipefail
+          if grep -En '(^|[^[:alnum:]_])(sorry|admit|native_decide)([^[:alnum:]_]|$)|^[[:space:]]*(axiom|constant)[[:space:]]' Solution/ResidueUpper.lean; then exit 1; fi
+          lake env lean -DwarningAsError=true -o .lake/build/lib/lean/Solution/ResidueUpper.olean Solution/ResidueUpper.lean | tee residue-upper-audit.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          names=set("shifted_coprime shifted_num_den badlyOrdered_shifted shifted_integer_class shifted_mem_candidates between_shifted_short_le between_shifted_long_le f_le_wxzUpper wxz_upper_ge92 wxz_exact_ge92_iff_lower shifted_seven_boundary".split())
+          rows=re.findall(r"^'Erdos1005\.(\w+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)$",Path("residue-upper-audit.log").read_text(),re.M)
+          if len(rows)!=len(names) or {name for name,_ in rows}!=names:
+              raise SystemExit("missing residue upper audit")
+          allowed={"propext","Classical.choice","Quot.sound"}
+          for name,axs in rows:
+              if not {s.strip() for s in axs.split(",") if s.strip()} <= allowed:
+                  raise SystemExit((name,axs))
+          print("PASS: eleven residue upper declarations, standard axioms only")
+          PY
+      - name: Check every exceptional witness and all-order upper half
+        run: |
+          set -euo pipefail
+          if grep -En '(^|[^[:alnum:]_])(sorry|admit|native_decide)([^[:alnum:]_]|$)|^[[:space:]]*(axiom|constant)[[:space:]]' Solution/ExceptionalUpper.lean; then exit 1; fi
+          lake env lean -DwarningAsError=true Solution/ExceptionalUpper.lean | tee exceptional-upper-audit.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          names=set("clippedBetween_eq_filter farey_mem_clipped between_le_clipped clipped_upper_certificate wxz_exception_upper wxz_upper_all wxz_witness_all wxz_exact_all_iff_lower clipped_cut_falsifier".split())
+          rows=re.findall(r"^'Erdos1005\.(\w+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)$",Path("exceptional-upper-audit.log").read_text(),re.M)
+          if len(rows)!=len(names) or {name for name,_ in rows}!=names:
+              raise SystemExit("missing exceptional upper audit")
+          allowed={"propext","Classical.choice","Quot.sound"}
+          for name,axs in rows:
+              if not {s.strip() for s in axs.split(",") if s.strip()} <= allowed:
+                  raise SystemExit((name,axs))
+          print("PASS: nine exceptional upper declarations, standard axioms only")
+          PY

@@ -22,4 +22,4 @@ roots = ["Solution"]
 
 [[lean_lib]]
 name = "ExactFarey"
-roots = ["research.ExactFarey"]
+roots = ["research.ExactFarey", "research.ExactFareyExceptions"]

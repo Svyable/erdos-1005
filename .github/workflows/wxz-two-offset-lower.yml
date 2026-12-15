@@ -1,0 +1,57 @@
+name: WXZ two-offset lower audit
+on:
+  pull_request:
+    paths:
+      - 'research/wxz-half/TwoOffsetLower.lean'
+      - '.github/workflows/wxz-two-offset-lower.yml'
+  push:
+    branches: [proof/wxz-two-offset-lower-dec12]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: wxz-two-offset-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  lower:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Install pinned Lean and Mathlib
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.33.1
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          git clone --filter=blob:none https://github.com/leanprover-community/mathlib4.git "$RUNNER_TEMP/mathlib"
+          git -C "$RUNNER_TEMP/mathlib" checkout 0df444a360eaa60ab8c11dca51a86af692955474
+          cd "$RUNNER_TEMP/mathlib"
+          lake exe cache get Mathlib/Data/Rat/Lemmas.lean Mathlib/Data/Set/Card.lean Mathlib/Data/Finset/Prod.lean Mathlib/Order/Interval/Finset/Nat.lean Mathlib/Tactic/Linarith.lean Mathlib/Tactic/NormNum.lean Mathlib/Tactic/Positivity.lean Mathlib/Tactic/Push.lean
+      - name: Compile exact source and audit named axioms
+        run: |
+          set -o pipefail
+          git rev-parse HEAD
+          cd "$RUNNER_TEMP/mathlib"
+          lean --version
+          lake env lean -DwarningAsError=true "$GITHUB_WORKSPACE/research/wxz-half/TwoOffsetLower.lean" | tee "$RUNNER_TEMP/two-offset.log"
+          python3 - <<'PY'
+          import os, pathlib, re
+          root = pathlib.Path(os.environ["GITHUB_WORKSPACE"])
+          src = root / "research/wxz-half/TwoOffsetLower.lean"
+          if re.search(r"\b(sorry|admit|native_decide)\b|^\s*(axiom|constant)\s", src.read_text(), re.M):
+              raise SystemExit("Forbidden proof escape")
+          log = (pathlib.Path(os.environ["RUNNER_TEMP"]) / "two-offset.log").read_text()
+          names = ["interval_nested", "ray_injective", "ray_half_lower", "three_residue_lower", "two_offset_lower", "two_offset_lower_for_n", "reduced_two_offset_parameters", "canonical_two_offset_lower", "strict_endpoint_control", "nesting_hypothesis_falsifier", "lower_ray_cutoff_falsifier"]
+          for name in names:
+              matches = re.findall(r"'WXZTwoOffset\." + name + r"' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)", log)
+              if len(matches) != 1:
+                  raise SystemExit("Missing or duplicate audit: " + name)
+              axioms = {x.strip() for x in matches[0].split(",") if x.strip()}
+              if not axioms <= {"propext", "Classical.choice", "Quot.sound"}:
+                  raise SystemExit("Unexpected axioms: " + name + " " + str(axioms))
+              print(name, sorted(axioms))
+          print("WXZ_TWO_OFFSET_EXIT=0")
+          PY
