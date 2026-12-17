@@ -28,16 +28,18 @@ jobs:
       - name: Audit sorries and axioms
         run: |
           set -o pipefail
+          lake env lean -DwarningAsError=true research/ExactFarey.lean | tee exact-axioms.txt
+          lake env lean -DwarningAsError=true research/ExactFareyExceptions.lean | tee exception-axioms.txt
           lake env lean -DwarningAsError=true Solution.lean | tee axioms.txt
           if grep -q "declaration uses 'sorry'" axioms.txt; then
             echo "SORRY found in audited path"; exit 1
           fi
-          if grep -rnE "^[[:space:]]*(sorry|admit)([[:space:]]|$)" Solution.lean Solution/Port.lean; then
+          if grep -rnE "^[[:space:]]*(sorry|admit)([[:space:]]|$)" Solution.lean Solution/Port.lean research/ExactFarey.lean research/ExactFareyExceptions.lean; then
             echo "sorry/admit token in solution sources"; exit 1
           fi
           python3 - <<'PY'
           import re, pathlib
-          s = pathlib.Path('axioms.txt').read_text()
+          s = pathlib.Path('axioms.txt').read_text() + pathlib.Path('exact-axioms.txt').read_text() + pathlib.Path('exception-axioms.txt').read_text()
           names = ['Erdos1005.erdos_1005.variants.constant',
                    'Erdos1005.erdos_1005',
                    'Erdos1005.wxz_exception_bound',
@@ -64,6 +66,7 @@ jobs:
                    'Erdos1005.grid_rejects_uncorrected_seven',
                    'Erdos1005.grid_rejects_perturbed_four',
                    'Erdos1005.grid_values_three_empty']
+          names += ['Erdos1005Exact.mem_fareyFinset', 'Erdos1005Exact.countExec_eq', 'Erdos1005Exact.mem_badCounts', 'Erdos1005Exact.f_eq_exec', 'Erdos1005Exact.exact_of_bounds', 'Erdos1005Exact.finiteCertificate_sound', 'Erdos1005Exact.certificates_four_to_nine', 'Erdos1005Exact.exact_four_to_nine', 'Erdos1005Exact.expected_boundary_controls', 'Erdos1005Exact.strict_endpoint_control', 'Erdos1005Exact.false_value_control', 'Erdos1005Exact.exact_of_cutoff', 'Erdos1005Exact.f_le_countExec', 'Erdos1005Exact.elementary_seven_count', 'Erdos1005Exact.fifteen_witness_count', 'Erdos1005Exact.twentyseven_witness_count', 'Erdos1005Exact.fifteen_exception_upper', 'Erdos1005Exact.twentyseven_exception_upper', 'Erdos1005.wxz_elementary_uniform_lower_false', 'Erdos1005.wxz_fifteen_exception_upper', 'Erdos1005.wxz_twentyseven_exception_upper']
           for name in names:
               m = re.search(re.escape("'" + name + "'") +
                             r" depends on axioms: \[([^\]]*)\]", s)

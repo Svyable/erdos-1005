@@ -1,6 +1,6 @@
 name = "Erdos1005"
 version = "0.1.0"
-defaultTargets = ["Challenge", "Solution"]
+defaultTargets = ["Challenge", "Solution", "ExactFarey"]
 
 [leanOptions]
 autoImplicit = false
@@ -19,3 +19,7 @@ roots = ["Challenge"]
 [[lean_lib]]
 name = "Solution"
 roots = ["Solution"]
+
+[[lean_lib]]
+name = "ExactFarey"
+roots = ["research.ExactFarey", "research.ExactFareyExceptions"]
