@@ -432,6 +432,17 @@ theorem wxz_exact_four_to_eleven {n : ℕ} (h₁ : 4 ≤ n) (h₂ : n ≤ 11) :
     rcases hn with rfl | rfl <;> decide +kernel
 
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+/-- Extends the exact finite cases through the first minus-two order. -/
+theorem wxz_exact_four_to_fifteen {n : ℕ} (h₁ : 4 ≤ n) (h₂ : n ≤ 15) :
+    f n = wxzValue n := by
+  by_cases hsmall : n ≤ 11
+  · exact wxz_exact_four_to_eleven h₁ hsmall
+  · apply (gridCheck_iff_exact h₁).mp
+    have hlo : 12 ≤ n := by omega
+    interval_cases n <;> decide +kernel
+
+set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in
 /-- Negative control: deleting the exceptional correction at n=7 is rejected. -/
 theorem grid_rejects_uncorrected_seven : ¬ gridCheckAt 7 (wxzUpper 7) := by
@@ -485,3 +496,5 @@ end Erdos1005
 #print axioms Erdos1005.grid_rejects_uncorrected_seven
 #print axioms Erdos1005.grid_rejects_perturbed_four
 #print axioms Erdos1005.grid_values_three_empty
+
+#print axioms Erdos1005.wxz_exact_four_to_fifteen

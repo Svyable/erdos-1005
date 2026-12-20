@@ -62,6 +62,7 @@ jobs:
                    'Erdos1005.gridCheck_iff_exact',
                    'Erdos1005.wxz_exact_four_to_nine',
                    'Erdos1005.wxz_exact_four_to_eleven',
+                   'Erdos1005.wxz_exact_four_to_fifteen',
                    'Erdos1005.wxz_exact_of_cutoff',
                    'Erdos1005.grid_rejects_uncorrected_seven',
                    'Erdos1005.grid_rejects_perturbed_four',
