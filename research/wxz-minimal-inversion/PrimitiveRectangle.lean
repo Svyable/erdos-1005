@@ -182,6 +182,52 @@ theorem prime_numerator_gap_le_two {n : ℕ} {x y : ℚ}
     have := hp.two_le
     omega
 
+/-- Even without coprimality of the two endpoint numerators, an
+intermediate prime power would force its base to divide two consecutive
+numerators in the closed rectangle. -/
+theorem atomic_no_denominator_prime_power {n p k : ℕ} {x y : ℚ}
+    (h : Atomic n x y) (hp : p.Prime) :
+    ¬ (y.den < p^k ∧ p^k < x.den) := by
+  intro hf
+  have hnum := h.1.2.2.2.1
+  have hx0 := Rat.num_nonneg.mpr h.1.1.1
+  have hnext : (x.num + 1).natAbs = x.num.natAbs + 1 := by
+    have h1 := Int.natAbs_of_nonneg hx0
+    have h2 := Int.natAbs_of_nonneg (show 0 ≤ x.num + 1 by omega)
+    omega
+  have hnc : ¬ Nat.Coprime (x.num + 1).natAbs (p^k) := by
+    intro hc
+    have hr := primitive_rectangle h (e := x.num + 1) (by omega)
+      ⟨hf.1.le, hf.2.le⟩ hc
+    omega
+  have hd := Nat.dvd_sub (prime_power_dvd_of_not_coprime hp hnc)
+    (denominator_prime_power_common h hp hf).1
+  rw [hnext, Nat.add_sub_cancel_left] at hd
+  have he := Nat.dvd_one.mp hd
+  have hpp := hp.two_le
+  omega
+
+/-- The same two consecutive positions on the denominator axis
+exclude a prime power anywhere inside the numerator gap. -/
+theorem atomic_no_numerator_prime_power {n p k : ℕ} {x y : ℚ}
+    (h : Atomic n x y) (hp : p.Prime) :
+    ¬ (x.num < ((p^k : ℕ) : ℤ) ∧ ((p^k : ℕ) : ℤ) < y.num) := by
+  intro he
+  have hden := h.1.2.2.2.2
+  have hnc : ¬ Nat.Coprime (y.den + 1) (p^k) := by
+    intro hc
+    have hr := primitive_rectangle h (e := ((p^k : ℕ) : ℤ))
+      ⟨he.1.le, he.2.le⟩ (f := y.den + 1) (by omega) (by simpa using hc.symm)
+    omega
+  have hd := Nat.dvd_sub (prime_power_dvd_of_not_coprime hp hnc)
+    (numerator_prime_power_common h hp he).2
+  rw [Nat.add_sub_cancel_left] at hd
+  have he' := Nat.dvd_one.mp hd
+  have hpp := hp.two_le
+  omega
+
+#print axioms atomic_no_denominator_prime_power
+#print axioms atomic_no_numerator_prime_power
 #print axioms primitive_rectangle
 #print axioms denominator_gap_nonprimitive
 #print axioms numerator_gap_nonprimitive

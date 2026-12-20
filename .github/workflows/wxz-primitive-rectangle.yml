@@ -30,13 +30,14 @@ jobs:
       - name: Exact-head build and audit
         run: |
           set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
           git rev-parse HEAD
           if grep -En '\b(sorry|admit|native_decide)\b|^[[:space:]]*(axiom|constant|unsafe)[[:space:]]' -- *.lean; then exit 1; fi
           bash check.sh
           lake env lean -DwarningAsError=true CornerReduction.lean | tee parent-audit.log
           lake env lean -DwarningAsError=true PrimitiveRectangle.lean | tee rectangle-audit.log
           test "$(grep -c 'depends on axioms:' parent-audit.log)" = 12
-          test "$(grep -c 'depends on axioms:' rectangle-audit.log)" = 9
+          test "$(grep -c 'depends on axioms:' rectangle-audit.log)" = 11
           if cat parent-audit.log rectangle-audit.log | grep -vE "^'[^']+' depends on axioms: \[(propext|Classical.choice|Quot.sound)(, (propext|Classical.choice|Quot.sound))*\]$"; then exit 1; fi
           python3 rectangle_replay.py
           python3 -O rectangle_replay.py
